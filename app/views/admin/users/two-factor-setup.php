@@ -7,7 +7,7 @@ include APP_DIR . '/views/partials/page-header.php';
   <ol class="space-y-6 text-sm text-slate-600">
     <li><p class="font-semibold text-slate-900">1. Authenticator-App öffnen</p><p class="mt-1">Scannen Sie den QR-Code mit Ihrer App – oder geben Sie den Schlüssel manuell ein.</p>
       <div class="mt-3 flex flex-col items-start gap-4 sm:flex-row sm:items-center">
-        <div class="rounded-2xl bg-white p-2 ring-1 ring-slate-200"><?= $qr ?></div>
+        <div class="rounded-xl bg-white p-2 ring-1 ring-slate-200"><?= $qr ?></div>
         <div><p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Schlüssel</p>
           <p class="mt-1 flex items-center gap-2 font-mono text-sm tracking-wider text-slate-900"><?= e(trim(chunk_split($secret, 4, ' '))) ?>
             <button type="button" class="btn btn-ghost btn-icon size-7" data-copy="<?= e($secret) ?>" data-tip="Kopieren"><i class="bx bx-copy"></i></button></p>

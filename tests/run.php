@@ -146,7 +146,7 @@ $eq('Repo owner/repo', UpdateService::parseRepo('vylaris/offers'), 'vylaris/offe
 $eq('Repo URL', UpdateService::parseRepo('https://github.com/vylaris/offers.git'), 'vylaris/offers');
 $eq('Repo URL mit Pfad', UpdateService::parseRepo('https://github.com/vylaris/offers/releases/tag/v1'), 'vylaris/offers');
 $eq('Repo ssh', UpdateService::parseRepo('git@github.com:vylaris/offers.git'), 'vylaris/offers');
-$eq('Standard-Repository gültig', UpdateService::parseRepo(UpdateService::DEFAULT_REPO), 'VylarisGroup/vylaris-offers');
+$eq('Standard-Repository gültig', UpdateService::parseRepo(UpdateService::DEFAULT_REPO), 'lfausch/vylaris-offers');
 $eq('Repo ungültig', UpdateService::parseRepo('nur-ein-name'), null);
 $eq('Repo Injektion', UpdateService::parseRepo('a/b; rm -rf'), null);
 $eq('Tag v1.2.0', UpdateService::normalizeVersion('v1.2.0'), '1.2.0');
@@ -308,6 +308,16 @@ $eq('Entwurf: Passwörter und CSRF nie gesichert', str_contains($drf, "'password
 $eq('Entwurf: Offerten-Editor eingebunden', str_contains((string) file_get_contents(APP_ROOT . '/app/views/admin/offers/form.php'), 'data-draft='), true);
 $eq('TodoService vorhanden', method_exists('TodoService', 'items'), true);
 $eq('Listen-Export: Kunden nur Admin', str_contains((string) file_get_contents(APP_ROOT . '/app/controllers/ListExportController.php'), "'customers' ? Auth::requireAdmin()"), true);
+
+// 3.1.0
+$eq('CustomerDuplicates: Name normalisiert', CustomerDuplicates::normName('  Müller  AG '), CustomerDuplicates::normName('müller ag'));
+$eq('CustomerDuplicates: Telefon normalisiert', CustomerDuplicates::normPhone('+41 (0)79 123 45 67') === CustomerDuplicates::normPhone('0041 79 123 45 67') || CustomerDuplicates::normPhone('079 123 45 67') === CustomerDuplicates::normPhone('+41 79 123 45 67'), true);
+$eq('VersionGuard: gleicher Stand kein Konflikt', VersionGuard::conflict('2026-01-01 10:00:00', '2026-01-01 10:00:00'), null);
+$eq('VersionGuard: anderer Stand Konflikt', VersionGuard::conflict('2026-01-01 10:00:00', '2026-01-02 10:00:00') !== null, true);
+$s = DocTemplate::sanitize(['doc_label' => str_repeat('x', 50), 'show_pos' => '1', 'signoff' => 'Gruss']);
+$eq('DocTemplate: Bezeichnung gekürzt', mb_strlen($s['doc_label']), 30);
+$eq('DocTemplate: Schalter', [$s['show_pos'], $s['show_images'], $s['show_uid']], [1, 0, 0]);
+$eq('DocTemplate: Standardwerte zeigen alles', [DocTemplate::DEFAULTS['show_pos'], DocTemplate::DEFAULTS['show_images'], DocTemplate::DEFAULTS['show_desc']], [1, 1, 1]);
 
 echo "\n$pass bestanden, $fail fehlgeschlagen\n";
 exit($fail ? 1 : 0);

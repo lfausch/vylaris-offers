@@ -50,10 +50,16 @@ final class DocTemplateController
         $name = input_str('name', 120);
         $type = (string) input('doc_type', 'all');
         try {
+            if ($id && ($cur = DocTemplate::find($id)) && ($msg = VersionGuard::conflict((string) ($_POST['_v'] ?? ''), $cur['updated_at'] ?? null))) {
+                throw new ValidationException('Diese Vorlage wurde inzwischen geändert. ' . $msg);
+            }
             $newId = DocTemplate::save($id, $name, $type, $cfg);
         } catch (ValidationException $e) {
             $tpl = ($id ? DocTemplate::find($id) : null) ?? ['id' => null, 'is_default_offer' => 0, 'is_default_invoice' => 0];
             $tpl['name'] = $name;
+            if ($id && isset($cur)) {
+                $tpl['updated_at'] = $cur['updated_at'];
+            }
             $tpl['doc_type'] = $type;
             view('admin/doc-templates/form', ['tpl' => $tpl, 'cfg' => $cfg, 'error' => $e->getMessage()]);
         }

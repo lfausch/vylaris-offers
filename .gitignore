@@ -11,3 +11,4 @@
 !/storage/mail/.gitkeep
 !/storage/uploads/files/.gitkeep
 !/storage/uploads/signatures/.gitkeep
+/storage/clips/*.json

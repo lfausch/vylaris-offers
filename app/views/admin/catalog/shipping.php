@@ -16,7 +16,7 @@ include APP_DIR . '/views/partials/page-header.php';
         <span class="font-semibold text-slate-900 tabular"><?= (float) $m['cost'] > 0 ? money($m['cost']) : 'kostenlos' ?></span>
         <div class="flex gap-1">
           <button type="button" class="btn btn-ghost btn-icon" data-modal-open="modal-ship" data-modal-title="Versandart bearbeiten" data-fill="<?= json_attr(['id' => $m['id'], 'name' => $m['name'], 'description' => $m['description'], 'cost' => number_format((float) $m['cost'], 2, '.', ''), 'active' => $m['active'], 'sort' => $m['sort']]) ?>" data-tip="Bearbeiten" aria-label="Bearbeiten"><i class="bx bx-edit text-lg"></i></button>
-          <form method="post" action="<?= e(url('admin/shipping/' . $m['id'] . '/delete')) ?>" data-confirm="Versandart „<?= e($m['name']) ?>“ löschen?" data-confirm-label="Löschen"><?= csrf_field() ?><button class="btn btn-ghost btn-icon text-slate-400 hover:text-rose-600" data-tip="Löschen" aria-label="Löschen"><i class="bx bx-trash text-lg"></i></button></form>
+          <form method="post" action="<?= e(url('admin/shipping/' . $m['id'] . '/delete')) ?>" data-undo="Versandart „<?= e($m['name']) ?>“ löschen?"><?= csrf_field() ?><button class="btn btn-ghost btn-icon text-slate-400 hover:text-rose-600" data-tip="Löschen" aria-label="Löschen"><i class="bx bx-trash text-lg"></i></button></form>
         </div>
       </li>
     <?php endforeach; ?>

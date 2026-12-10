@@ -34,7 +34,20 @@ $filters = ['' => 'Alle', 'draft' => 'Entwürfe', 'sent' => 'Offen', 'overdue' =
           <td class="hidden md:table-cell"><span class="block max-w-[200px] truncate"><?= e(customer_name($i)) ?></span></td>
           <td class="hidden lg:table-cell text-slate-500"><?= fmt_date($i['issue_date']) ?></td>
           <td class="hidden sm:table-cell <?= $ds === 'overdue' ? 'font-medium text-rose-600' : 'text-slate-500' ?>"><?= fmt_date($i['due_date']) ?></td>
-          <td><?= Status::badge('invoice', $ds) ?></td>
+          <td>
+            <?php if (in_array($ds, ['sent', 'partial', 'overdue'], true)): ?>
+            <div class="relative inline-block" data-dropdown>
+              <button type="button" class="group inline-flex items-center gap-1 rounded-full focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25" data-dropdown-toggle aria-haspopup="true" aria-expanded="false" aria-label="Schnellaktionen" data-tip="Schnellaktionen"><?= Status::badge('invoice', $ds) ?><i class="bx bx-chevron-down -ml-0.5 text-sm text-slate-400 group-hover:text-slate-600"></i></button>
+              <div class="dropdown-menu left-0 w-56" role="menu">
+                <form method="post" action="<?= e(url('admin/invoices/' . $i['id'] . '/paid')) ?>" data-no-loading><?= csrf_field() ?><input type="hidden" name="inline" value="1">
+                  <button class="dropdown-item" role="menuitem"><i class="bx bx-check-circle"></i>Als bezahlt markieren</button>
+                </form>
+                <a class="dropdown-item" role="menuitem" href="<?= e(url('admin/invoices/' . $i['id'])) ?>"><i class="bx bx-show"></i>Öffnen</a>
+                <a class="dropdown-item" role="menuitem" href="<?= e(url('admin/invoices/' . $i['id'] . '/pdf')) ?>" target="_blank" rel="noopener"><i class="bx bx-download"></i>PDF</a>
+              </div>
+            </div>
+            <?php else: ?><?= Status::badge('invoice', $ds) ?><?php endif; ?>
+          </td>
           <td class="text-right font-semibold text-slate-900 tabular"><?php if ($i['status'] === 'sent' && (float) $i['paid_total'] > 0): ?><?= money((float) $i['amount_due'] - (float) $i['paid_total'], $i['currency']) ?><span class="block text-[11px] font-normal text-slate-400">offen von <?= money($i['amount_due'], $i['currency'], false) ?></span><?php else: ?><?= money($i['amount_due'], $i['currency']) ?><?php endif; ?></td>
         </tr>
       <?php endforeach; ?>

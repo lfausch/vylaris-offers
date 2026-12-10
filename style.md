@@ -139,11 +139,11 @@ Zusätzlich gilt: **Farbe ist nie alleiniger Informationsträger** – jedes Bad
 
 ### 3.4 Abstände, Radien, Schatten
 
-- **Radien:** Eingabefelder/Buttons `rounded-xl` (12 px), kleine Buttons `rounded-lg` (8 px), Karten `rounded-2xl` (16 px), grosse Buttons `rounded-2xl`, Dialoge 1.1 rem, Badges vollrund. Die Rundungen steigen mit der Grösse des Elements.
+- **Radien (ab 3.0):** Eingabefelder/Buttons `rounded-lg` (8 px), kleine Buttons `rounded-md` (6 px), Karten `rounded-xl` (12 px), grosse Buttons `rounded-xl`, Dialoge 1 rem, Badges vollrund. Die Rundungen steigen mit der Grösse des Elements.
 - **Schatten:** nur zwei Stufen, beide sehr weich und kühl-bläulich (Slate-Schwarz mit geringer Deckkraft):
-  - `shadow-soft` – Standardkarte: `0 1px 2px …/.04, 0 4px 16px -4px …/.06`
-  - `shadow-lift` – Hover/Toasts: `0 2px 4px …/.04, 0 14px 32px -10px …/.16`
-- **Ringe statt Rahmen:** Karten und Eingabefelder nutzen `ring-1 ring-slate-200` statt `border`. Vorteil: kein Layoutversatz beim Hover/Fokus, saubere Abrundung, einfache Farbwechsel.
+  - `shadow-soft` – Standardkarte: `0 1px 2px …/.04` (die Karte lebt von der 1-px-Linie, nicht vom Schatten)
+  - `shadow-lift` – Toasts/Überlagerungen: `0 4px 6px -2px …/.05, 0 12px 28px -8px …/.14`
+- **Linien statt Ringe (ab 3.0):** Karten, Eingabefelder und Sekundär-Buttons haben einen 1-px-`border` in `slate-200`/`slate-300`; der Fokus zeigt Markenrand plus weichen 4-px-Halo (`ring-4 ring-brand-500/15`). Der Rahmen bleibt auch im Dunkelmodus gut sichtbar.
 - **Raster:** Tailwind-Skala (4-px-Schritt). Seitenabstand `px-4 sm:px-6`, Kartenpadding `p-5 sm:p-6`, Abschnittsabstand `space-y-6`.
 
 ---
@@ -154,8 +154,8 @@ Alle Komponenten sind in `head.php` unter `@layer components` definiert und per 
 
 | Klasse | Aussehen / Verhalten |
 |---|---|
-| `.btn` | Basis: `inline-flex`, `rounded-xl`, `px-4 py-2.5`, `text-sm font-semibold`, `active:scale-[.98]`, sichtbarer Fokus-Ring (`focus-visible:ring-4`), deaktiviert 60 % Deckkraft. |
-| `.btn-primary` | Markenfarbe, weisser Text, farbiger Schatten, beim Hover dunkler und 1 px nach oben. |
+| `.btn` | Basis: `inline-flex`, 40 px hoch (`min-h-10`), `rounded-lg`, `text-sm font-semibold`, **keine Klick- oder Hover-Verschiebung** (kein `active:scale`, kein `translate`), sichtbarer Fokus-Ring (`focus-visible:ring-4`), deaktiviert 55 % Deckkraft. `.btn-sm` 32 px, `.btn-lg` 48 px. |
+| `.btn-primary` | Markenfarbe, weisser Text, beim Hover dunkler (nur Farbwechsel). |
 | `.btn-secondary` | Weiss mit grauem Ring; für zweitrangige Aktionen. |
 | `.btn-ghost` | Nur Text; Hover grauer Hintergrund; für tertiäre Aktionen. |
 | `.btn-danger` / `.btn-success` | Rose bzw. Emerald; nur für destruktive bzw. abschliessende Aktionen. |
@@ -198,7 +198,9 @@ Seitenkopf: `partials/page-header.php` (Zurück-Link, Titel, Untertitel, Aktione
 - Gruppiert in **Hauptbereich** (Dashboard, Offerten, Anfragen, Aufträge, Rechnungen, Abos, Kunden), **Katalog** (Produktbereiche, Positionsvorlagen, Steuervorlagen, Versandarten) und **System** (nur Administratoren: Berichte, Benutzer, Webseite, Einstellungen, **Update**, E-Mail-Protokoll, Audit-Log, Integrationen, Systemstatus).
 - Kleine Zähler rechts im Menüpunkt: neue Anfragen, neue Aufträge, überfällige Rechnungen; ausserdem Systemstatus (Anzahl Probleme), Update (`●` wenn eine neue Version bereitsteht).
 - Aktiver Punkt: `is-active` (Markentönung).
-- Mobil: Seitenleiste gleitet von links herein (`translateX`, 300 ms), abgedunkelter Hintergrund schliesst sie wieder.
+- **Obere Leiste (ab 3.0):** Brotkrumen (Gruppe › Bereich › Seite), Suchfeld (öffnet die Befehlspalette), «Neu»-Menü, Hinweise-Glocke (neue Aufträge, überfällige Rechnungen, Anfragen, Nachrichten), Hell/Dunkel-Schalter und Benutzermenü (Profil, Farbschema Hell/Auto/Dunkel, Dichte Komfortabel/Kompakt, Tastenkürzel, Abmelden).
+- Die Seitenleiste enthält nur noch Navigation, Version und den festen Hinweis.
+- **Mobil:** Seitenleiste gleitet von links herein (`translateX`, 300 ms); zusätzlich fixe **Tab-Leiste** unten (Start, Offerten, Aufträge, Rechnungen, Mehr) mit Zählern.
 - Ganz unten in der Seitenleiste steht der Hinweis «Powered by VylarisOffers» (`Brand::POWERED_BY`) – die einzige feste Kennzeichnung; Firmenname, Logo und Farbe sind sonst vollständig anpassbar.
 
 ### 5.2 Typische Seitenmuster
@@ -298,13 +300,13 @@ Noch offen (bewusst nicht behauptet): vollständige Prüfung mit Screenreadern, 
 ## 9. Responsives Verhalten
 
 - **Mobile-first**, Breakpoints von Tailwind: `sm` 640, `md` 768, `lg` 1024, `xl` 1280.
-- **Seitenleiste** fix ab `lg`; darunter Off-Canvas mit Menü-Knopf.
+- **Seitenleiste** fix ab `lg`; darunter Off-Canvas mit Menü-Knopf und fixe Tab-Leiste unten (Start, Offerten, Aufträge, Rechnungen, Mehr).
 - **Tabellen** liegen in Containern mit horizontalem Scroll; sekundäre Spalten werden mit `hidden sm:table-cell` ausgeblendet.
 - **Formulare** wechseln von einer Spalte auf das 6-Spalten-Raster ab `sm`.
 - **Dialoge** erscheinen mobil als «Bottom-Sheet» (unten ausgerichtet, volle Breite), ab `sm` zentriert.
 - **Dynamische Viewport-Höhe** (`100dvh`) für Dialoge, damit mobile Adressleisten nicht abschneiden; `viewport-fit=cover` für Geräte mit Aussparung.
 - **Toasts** mobil über die volle Breite oben, ab `sm` rechts oben.
-- **Touch**: `-webkit-tap-highlight-color: transparent`, Ziele ≥ 36 px (Icon-Buttons 36 × 36, Standard-Buttons ≥ 40 px hoch).
+- **Touch**: `-webkit-tap-highlight-color: transparent`, Ziele auf dem Handy ≥ 44 px, am Desktop Standard-Buttons 40 px, Icon-Buttons 40 × 40 (klein 32).
 
 ---
 
@@ -373,9 +375,9 @@ Gestaltungsregeln:
 **Entscheid:** Nur eine Farbe konfigurierbar, Abstufungen automatisch.
 **Warum:** Betreiber wählen eine Farbe und erhalten ein stimmiges System; verhindert unlesbare Kombinationen aus vielen frei gewählten Farben. `color-mix(in oklab, …)` liefert gleichmässigere Abstufungen als HSL-Rechnerei. Dieselbe Farbe in PDF und E-Mail macht die Marke durchgehend erkennbar.
 
-### 13.3 Ringe statt Rahmen, Schatten sehr weich
-**Entscheid:** `ring-1` für Karten/Felder, wenige sehr weiche Schatten.
-**Warum:** Ringe verschieben das Layout nicht, runden sauber und lassen sich per Utility einfärben (Fokus, Fehler). Weiche Schatten wirken hochwertig, ohne von Inhalten abzulenken.
+### 13.3 Dünne Linien, kaum Schatten, keine Bewegung bei Klick
+**Entscheid (3.0):** 1-px-Rahmen für Karten/Felder, ein einziger, kaum sichtbarer Schatten; Buttons ändern beim Hover nur die Farbe und bewegen sich nie.
+**Warum:** Ruhiger, schärferer Eindruck und gleiche Wirkung in Hell und Dunkel. Klick-Animationen (Pressed-Skalierung, Hochschweben) lenken bei täglicher Arbeit ab und wurden bewusst entfernt.
 
 ### 13.4 Inter als einzige Schrift, lokal ausgeliefert
 **Entscheid:** Eine variable Schrift in zwei Teilmengen (latin, latin-ext).
@@ -409,9 +411,9 @@ Gestaltungsregeln:
 **Entscheid:** Altmodische, robuste Technik.
 **Warum:** Mail-Clients (v. a. Outlook) unterstützen modernes CSS nur eingeschränkt. Konsistenz mit der Marke wird über Farbbalken und Button erreicht, nicht über Webfonts.
 
-### 13.13 Keine Dunkelmodus-Variante
-**Entscheid:** Nur helle Oberfläche.
-**Warum:** Die Dokumente (PDF, Druck, öffentliche Offerte) sind weiss; ein einheitliches Erscheinungsbild vermeidet doppelten Pflegeaufwand. Ein Dunkelmodus liesse sich über die Tokens nachrüsten (siehe 14).
+### 13.13 Dunkelmodus nur in der Verwaltung
+**Entscheid (3.0):** Die Verwaltung und die Anmeldung haben Hell, Dunkel und Auto (folgt dem System); Kundenportal, öffentliche Offerten, PDF, Druck und E-Mail bleiben hell.
+**Umsetzung:** `html.dark` dreht in `assets/css/app.css` die Farbskala per CSS-Variablen (Tailwind liest `var(--color-*)`): Slate wird invertiert, Status- und Markentöne werden zu dunklen Tönungen. Flächen verwenden das Token `bg-surface` (nicht `bg-white`), Textfarbe `text-white` bleibt weiss. Ein kleines Inline-Skript in `head.php` setzt die Klasse vor dem ersten Rendern (kein Aufblitzen). Die Wahl liegt pro Browser in `localStorage` (`theme`, `density`). Beim Drucken wird kurz auf Hell umgeschaltet. **Regel für neue Views:** `bg-surface` statt `bg-white`; Code-Blöcke mit festen Farben (`bg-[#0b1220]`).
 
 ### 13.14 Bewegung nur mit Zweck und abschaltbar
 **Entscheid:** Kurze, weiche Übergänge, Respekt vor `prefers-reduced-motion`.
@@ -440,8 +442,8 @@ Gestaltungsregeln:
 **Markenfarbe ändern**
 - Nur den Einstellungswert `brand_color` – es sind keine Codeänderungen nötig. Standardwert steht in `head.php`, `Settings::DEFAULTS` und im PDF/E-Mail-Code (`#4f46e5`).
 
-**Dunkelmodus nachrüsten (Idee)**
-- Neutrale Farben als CSS-Variablen im `@theme` definieren und unter `@media (prefers-color-scheme: dark)` überschreiben; Karten/Eingabefelder/Tabellen nutzen bereits wenige, zentrale Klassen. PDF und E-Mail bleiben hell.
+**Dunkelmodus anpassen**
+- Die Überschreibungen stehen am Ende von `assets/css/app.css` (`html.dark { … }`). Neue Farbtöne dort ergänzen; Flächenfarbe über `--surface`.
 
 **Tailwind aktualisieren**
 - Neue Datei `tailwindcss-browser-<version>.js` nach `assets/vendor/tailwind/` legen und in `head.php` den Pfad ändern; danach alle Seiten visuell prüfen (Tailwind-Hauptversionen ändern Klassennamen). Die Lizenzdatei im Ordner mitaktualisieren.
@@ -458,7 +460,7 @@ Gestaltungsregeln:
 ## 15. Bekannte Grenzen
 
 - **Tailwind-Browser-Build** ist laut Tailwind für Entwicklung/Prototypen gedacht. Er funktioniert stabil, kostet aber Ladezeit (≈ 282 kB, Laufzeit-Kompilierung) und verhindert eine strikte CSP ohne `'unsafe-inline'` für Skripte und Styles. *Alternative bei höherem Verkehr:* CSS einmalig mit der Tailwind-CLI vorab erzeugen (`app.generated.css`) und die Brand-Töne weiterhin als CSS-Variablen belassen.
-- **Kein Dunkelmodus** (bewusst, siehe 13.13).
+- **Dunkelmodus nur in Verwaltung und Anmeldung** (siehe 13.13); Portal, öffentliche Seiten, PDF und E-Mail bleiben hell.
 - **PDF-Schrift Helvetica:** kein Inter, nur Windows-1252-Zeichensatz; exotische Zeichen (z. B. kyrillisch) werden ersetzt.
 - **Icon-Font:** Wenn die Schrift nicht lädt, erscheinen Icons nicht (Texte bleiben verständlich, da Icons nie allein stehen).
 - **Kontrast bei hellen Markenfarben** liegt in der Verantwortung des Betreibers (siehe 8).
@@ -504,3 +506,13 @@ Das Fenster «Neuigkeiten in Version X» (`partials/changelog-modal.php`) nutzt 
 - **Editor mit Live-Vorschau:** zweispaltig ab `xl` (Einstellungen links, Vorschau rechts, `sticky`). Die Vorschau ist ein `<iframe>` auf eine **gleiche-Herkunft-GET-Adresse** (die CSP erlaubt kein `blob:` für Frames); Änderungen werden entprellt (450 ms). Reglerwerte erscheinen neben der Beschriftung (`data-out`).
 - **PWA:** Theme-Farbe = Markenfarbe, Hintergrund `#f8fafc`; Symbole werden serverseitig mit GD gezeichnet (normal und `maskable` mit grösserem Sicherheitsrand). Die Schaltfläche «App installieren» ist standardmässig `hidden` und erscheint nur, wenn der Browser die Installation anbietet.
 - **Portal-Navigation:** Reiter (`.tab`) unter der Kopfzeile, horizontal scrollbar auf dem Smartphone, Zähler als kleine Marken-Pille. Nachrichten als Blasen: eigene rechts in Markenfarbe, fremde links in `slate-100`; Bezug als Link unter der Blase.
+
+## Anhang: Komfortfunktionen (3.1.0)
+- **Rückgängig-Leiste** `.undo-bar`: Formulare mit `data-undo="Text"` werden 6 s verzögert; `pagehide` sendet sofort. Für destruktive Aktionen statt `data-confirm`.
+- **Inline-Bearbeitung** `.ie` mit `data-inline`/`data-url`/`data-field`; Server-Endpunkt liefert JSON `{ok,value}` oder 422.
+- **Status-Menüs in Tabellen:** Dropdowns in `.overflow-x-auto` werden `position:fixed` positioniert und beim Scrollen geschlossen.
+- **Navigation anpassen:** `.nav-star`, `.nav-eye`, `.is-muted`; Zustand in localStorage (`nav:favs`, `nav:hidden`).
+- **Speicherstatus** `.save-status` (draft.js), **Konfliktbanner** (version-guard.js, `VersionGuard`).
+- Icons mit `.bx` sind `inline-block` ausserhalb der Layer: Umschalten per `.ico-light`/`.ico-dark`, nicht `hidden`.
+- Buttons: keine Klick-Animation (kein Skalieren beim Drücken), Hover erlaubt.
+

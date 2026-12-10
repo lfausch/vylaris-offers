@@ -2,6 +2,45 @@
 
 Format: pro Version ein Abschnitt `## <Version> – <Datum>` mit Unterabschnitten `### Neu`, `### Verbessert`, `### Behoben`, `### Hinweis`. Einträge sind Aufzählungspunkte; `**fett**` und `` `Code` `` sind erlaubt. Die neueste Version steht oben. Der Inhalt wird Mitarbeitenden beim ersten Anmelden nach einem Update angezeigt.
 
+## 3.1.0 – 2026-12-10
+
+### Neu
+- **Nachfassen:** Neue Seite *Verkauf → Nachfassen* listet Offerten ohne Antwort nach einer einstellbaren Frist (Standard 5 Tage). Pro Offerte: Mailvorlage prüfen und senden oder zurückstellen. Zähler in der Navigation, Glocke und «Heute zu tun». Frist und Text unter Einstellungen → Offerten.
+- **Statuswechsel direkt in der Liste:** Der Status in Aufträgen und Rechnungen ist ein Menü (z. B. «Als bezahlt markieren»).
+- **Rückgängig statt Bestätigungsdialog:** Löschen führt nach 6 Sekunden aus; bis dahin genügt ein Klick auf «Rückgängig».
+- **Inline-Bearbeitung:** E-Mail, Telefon, Mobil und Website lassen sich in der Kundenansicht per Stift direkt ändern.
+- **Duplikate bei Kunden:** Hinweis beim Erfassen ähnlicher Kunden, Seite *Duplikate* und Zusammenführen (Offerten, Aufträge, Rechnungen, Abos und Anfragen werden übernommen).
+- **Speicherstatus und Konfliktwarnung:** Chip «Entwurf gesichert»; Warnung, wenn jemand anderes Kunden oder Dokumentvorlagen inzwischen geändert hat (auch beim Speichern).
+- **Lesezeichen «An VylarisOffers senden»:** Auf einer Produktseite (z. B. Alltron, im eigenen Browser angemeldet) senden, danach im Offerten-Editor über «Aus Zwischenablage» als Position übernehmen. Es werden keine Zugangsdaten übergeben oder gespeichert.
+- **Navigation anpassen:** Favoriten (Stern) und ausblendbare Gruppen, pro Browser gespeichert.
+- **Dokumentvorlagen:** Neuer Bereich «Inhalte & Beschriftung» – eigene Dokumentbezeichnung, Positionsnummern, Bilder, Beschreibungen, Kundennummer und UID-Zeile ein-/ausblendbar, Grussformel nach dem Schlusstext.
+
+### Hinweis
+- Keine Datenbankänderung. Bestehende Vorlagen behalten ihr Aussehen (neue Optionen sind standardmässig an).
+- Favoriten und ausgeblendete Gruppen liegen im Browser (localStorage), nicht auf dem Server.
+- Das Lesezeichen liefert nur Vorschläge für eine Position; bestehende Daten werden dadurch nicht verändert.
+
+## 3.0.0 – 2026-12-10
+
+### Neu
+- **Neue Oberfläche der Verwaltung:** Die Benutzeroberfläche wurde grundlegend überarbeitet – ruhiger, schärfer und schneller zu bedienen. Dünne Linien statt schwerer Schatten, einheitliche Höhen (Buttons und Felder 40 px, auf dem Handy mindestens 44 px) und klarere Abstände.
+- **Obere Leiste:** Brotkrumen (wo bin ich?), Suche (Strg+K), Menü «Neu» (Offerte, Kunde, jeweils auch mit Assistent), Hinweise-Glocke (neue Aufträge, überfällige Rechnungen, Anfragen, Nachrichten) und Benutzermenü. Die Seitenleiste ist jetzt reine Navigation.
+- **Dunkelmodus:** Hell, Dunkel oder Auto (folgt dem System), per Schalter in der Leiste oder im Benutzermenü. Gilt für Verwaltung und Anmeldung; Kundenportal, öffentliche Offerten, PDF und E-Mail bleiben hell.
+- **Dichte:** «Komfortabel» oder «Kompakt» (mehr Zeilen pro Bildschirm) im Benutzermenü.
+- **Handy:** Feste Tab-Leiste unten (Start, Offerten, Aufträge, Rechnungen, Mehr) mit Zählern; Kennzahlen auf dem Dashboard in zwei Spalten.
+- **Dashboard:** Kompaktere Kennzahlen-Karten, «Heute zu tun» ist über die Glocke direkt erreichbar.
+
+### Verbessert
+- Keine Klick- oder Hover-Verschiebungen mehr bei Buttons und Karten (nur Farbwechsel); Einblend-Animationen kürzer und dezenter.
+- Beträge in Tabellen brechen nicht mehr um; Fokus-Rahmen und Tastaturbedienung sind deutlicher.
+- Das Design-System ist vollständig über Variablen gesteuert (`bg-surface` statt `bg-white`), siehe `style.md` 3.4 und 13.13.
+
+### Geändert
+- **Update-Quelle:** Der GitHub-Benutzername wechselte von «VylarisGroup» zu «lfausch»; Updates werden jetzt aus `lfausch/vylaris-offers` geladen.
+
+### Hinweis
+- Keine Schema-Änderung. Die Seitenleiste enthält nicht mehr «Neue Offerte» und das Suchfeld; beides ist oben in der Leiste.
+
 ## 2.3.0 – 2026-11-29
 
 ### Neu

@@ -16,7 +16,7 @@ final class UrlImporter
      * @return array{title:string,description:string,unit:string,unit_price:string,image:string,source:string,warnings:string[]}
      * @throws RuntimeException
      */
-    public static function import(string $url, ?string $pastedText = null): array
+    public static function import(string $url, ?string $pastedText = null, ?string $html = null): array
     {
         if (!AiService::enabled()) {
             throw new RuntimeException('Die KI-Anbindung ist nicht aktiviert (Verwaltung → KI-Assistent).');
@@ -26,7 +26,10 @@ final class UrlImporter
             $url = 'https://' . $url;
         }
         $pastedText = $pastedText !== null ? trim($pastedText) : '';
-        if ($pastedText !== '') {
+        if ($html !== null && trim($html) !== '') {
+            // Vom Lesezeichen gesendet: Der Betreiber hat die Seite in seinem eigenen Browser geöffnet und schickt den gerenderten HTML-Code.
+            $page = self::extract(mb_substr($html, 0, 2500000), $url);
+        } elseif ($pastedText !== '') {
             // Fallback: Der Betreiber hat den Seitentext selbst eingefügt (Seite blockiert Abrufe).
             $pastedText = (string) preg_replace('/\s+/u', ' ', $pastedText);
             $page = ['title' => '', 'meta' => '', 'text' => mb_substr($pastedText, 0, self::TEXT_LIMIT), 'ld' => [], 'images' => [], 'price' => null, 'currency' => null];

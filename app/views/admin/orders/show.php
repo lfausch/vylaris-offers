@@ -156,7 +156,7 @@ $physical = $order['area_type'] === 'physical';
     <section class="reveal reveal-delay-2 card p-5 sm:p-6">
       <h2 class="text-sm font-semibold text-slate-900">Rechnungen</h2>
       <?php foreach ($ov['list'] as $iv): ?>
-        <a href="<?= e(url('admin/invoices/' . $iv['id'])) ?>" class="mt-3 flex items-center justify-between gap-3 rounded-xl bg-slate-50 p-3 ring-1 ring-slate-200 transition hover:bg-white">
+        <a href="<?= e(url('admin/invoices/' . $iv['id'])) ?>" class="mt-3 flex items-center justify-between gap-3 rounded-xl bg-slate-50 p-3 ring-1 ring-slate-200 transition hover:bg-surface">
           <span><span class="block text-sm font-medium text-slate-900"><?= e($iv['number']) ?><?= $iv['kind'] === 'advance' ? ' · Anzahlung' : '' ?></span><span class="block text-xs text-slate-500"><?= money($iv['total'], $iv['currency']) ?> · fällig <?= fmt_date($iv['due_date']) ?></span></span>
           <?= Status::badge('invoice', Status::invoiceDisplay($iv)) ?></a>
       <?php endforeach; ?>
@@ -184,7 +184,7 @@ $physical = $order['area_type'] === 'physical';
     <section class="reveal reveal-delay-2 card p-5 sm:p-6">
       <h2 class="text-sm font-semibold text-slate-900">Abo / wiederkehrend</h2>
       <?php if ($subRow): ?>
-        <a href="<?= e(url('admin/subscriptions')) ?>" class="mt-3 flex items-center justify-between gap-3 rounded-xl bg-slate-50 p-3 text-sm ring-1 ring-slate-200 transition hover:bg-white">
+        <a href="<?= e(url('admin/subscriptions')) ?>" class="mt-3 flex items-center justify-between gap-3 rounded-xl bg-slate-50 p-3 text-sm ring-1 ring-slate-200 transition hover:bg-surface">
           <span><span class="block font-medium text-slate-900"><?= e(SubscriptionService::PERIODS[$subRow['period']][0]) ?></span><span class="block text-xs text-slate-500">nächste Rechnung <?= fmt_date($subRow['next_run']) ?></span></span>
           <span class="badge <?= $subRow['status'] === 'active' ? 'badge-emerald' : 'badge-amber' ?>"><?= $subRow['status'] === 'active' ? 'aktiv' : 'pausiert' ?></span></a>
       <?php else: ?>
@@ -215,7 +215,7 @@ $physical = $order['area_type'] === 'physical';
       <h2 class="mb-4 text-sm font-semibold text-slate-900">Statushistorie</h2>
       <?php $showInternal = true; $areaType = $order['area_type']; include APP_DIR . '/views/partials/timeline.php'; ?>
     </section>
-    <form method="post" action="<?= e(url('admin/orders/' . $order['id'] . '/delete')) ?>" data-confirm="Auftrag <?= e($order['number']) ?> endgültig löschen? Die Offerte bleibt erhalten und kann danach auch gelöscht werden. Nicht möglich, sobald Rechnungen existieren." data-confirm-label="Endgültig löschen"><?= csrf_field() ?>
+    <form method="post" action="<?= e(url('admin/orders/' . $order['id'] . '/delete')) ?>" data-undo="Auftrag <?= e($order['number']) ?> endgültig löschen? Die Offerte bleibt erhalten und kann danach auch gelöscht werden. Nicht möglich, sobald Rechnungen existieren."><?= csrf_field() ?>
       <button class="btn btn-ghost btn-sm w-full text-rose-600 hover:bg-rose-50 hover:text-rose-700"><i class="bx bx-trash"></i>Auftrag löschen</button>
     </form>
   </aside>

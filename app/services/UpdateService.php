@@ -12,7 +12,7 @@ final class UpdateService
 {
     public const API = 'https://api.github.com';
     /** Update-Quelle (fest einkompiliert). */
-    public const DEFAULT_REPO = 'VylarisGroup/vylaris-offers';
+    public const DEFAULT_REPO = 'lfausch/vylaris-offers';
     private const MAX_ZIP = 120 * 1024 * 1024;
     private const MAX_UNPACKED = 300 * 1024 * 1024;
     private const MAX_FILES = 6000;

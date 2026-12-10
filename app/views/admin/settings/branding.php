@@ -16,7 +16,7 @@ $hasFav = Brand::hasUpload('favicon');
       <p class="hint">Kleiner Text unter dem Namen in der Seitenliste.</p></div>
 
     <div class="sm:col-span-3"><label class="label">Markenfarbe</label>
-      <div class="flex gap-2"><input type="color" class="h-[42px] w-14 cursor-pointer rounded-xl border-0 bg-white p-1 ring-1 ring-slate-200" value="<?= $bv('brand_color') ?>" oninput="this.nextElementSibling.value=this.value"><input class="input font-mono" name="brand_color" value="<?= $bv('brand_color') ?>" pattern="#[0-9a-fA-F]{6}" oninput="if(/^#[0-9a-f]{6}$/i.test(this.value))this.previousElementSibling.value=this.value"></div>
+      <div class="flex gap-2"><input type="color" class="h-[42px] w-14 cursor-pointer rounded-xl border-0 bg-surface p-1 ring-1 ring-slate-200" value="<?= $bv('brand_color') ?>" oninput="this.nextElementSibling.value=this.value"><input class="input font-mono" name="brand_color" value="<?= $bv('brand_color') ?>" pattern="#[0-9a-fA-F]{6}" oninput="if(/^#[0-9a-f]{6}$/i.test(this.value))this.previousElementSibling.value=this.value"></div>
       <p class="hint">Buttons, Akzente, E-Mails und PDF-Dokumente.</p></div>
     <div class="sm:col-span-3"></div>
 
@@ -37,7 +37,7 @@ $hasFav = Brand::hasUpload('favicon');
           <input class="input" name="pwa_short_name" maxlength="24" value="<?= $bv('pwa_short_name') ?>" placeholder="<?= e(Pwa::shortName('admin')) ?>">
           <p class="hint">Beschriftung unter dem App-Symbol (max. 24 Zeichen). Das Symbol entsteht aus Logo und Markenfarbe.</p></div>
         <div class="sm:col-span-3"><label class="label">Symbol-Vorschau</label>
-          <div class="flex items-center gap-3"><img src="<?= e(url('pwa/icon/96')) ?>?v=<?= e(Pwa::iconVersion()) ?>" alt="" class="size-14 rounded-2xl shadow-sm ring-1 ring-slate-200"><img src="<?= e(url('pwa/icon/96')) ?>?m=1&amp;v=<?= e(Pwa::iconVersion()) ?>" alt="" class="size-14 rounded-full shadow-sm ring-1 ring-slate-200"></div>
+          <div class="flex items-center gap-3"><img src="<?= e(url('pwa/icon/96')) ?>?v=<?= e(Pwa::iconVersion()) ?>" alt="" class="size-14 rounded-xl shadow-sm ring-1 ring-slate-200"><img src="<?= e(url('pwa/icon/96')) ?>?m=1&amp;v=<?= e(Pwa::iconVersion()) ?>" alt="" class="size-14 rounded-full shadow-sm ring-1 ring-slate-200"></div>
           <p class="hint">Links normal, rechts als runde Maske (Android).</p></div>
       </div>
     </div>

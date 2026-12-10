@@ -34,7 +34,7 @@ $tabs = ['' => 'Alle', 'new' => 'Neu', 'handled' => 'Erledigt', 'spam' => 'Spam'
           <?php else: ?>
             <form method="post" action="<?= e(url('admin/inquiries/' . $q['id'] . '/status/new')) ?>"><?= csrf_field() ?><button class="btn btn-ghost btn-sm"><i class="bx bx-undo"></i>Wieder öffnen</button></form>
           <?php endif; ?>
-          <form method="post" action="<?= e(url('admin/inquiries/' . $q['id'] . '/delete')) ?>" data-confirm="Anfrage endgültig löschen?" data-confirm-label="Löschen"><?= csrf_field() ?><button class="btn btn-ghost btn-sm text-rose-600" data-tip="Löschen"><i class="bx bx-trash"></i></button></form>
+          <form method="post" action="<?= e(url('admin/inquiries/' . $q['id'] . '/delete')) ?>" data-undo="Anfrage endgültig löschen?"><?= csrf_field() ?><button class="btn btn-ghost btn-sm text-rose-600" data-tip="Löschen"><i class="bx bx-trash"></i></button></form>
         </div>
       </div>
       <?php if ($q['subject']): ?><p class="mt-2 text-sm font-semibold text-slate-800"><?= e($q['subject']) ?></p><?php endif; ?>

@@ -27,6 +27,13 @@ final class DocTemplate
         'page_numbers'   => 1,
         'intro_default'  => '',
         'closing_default' => '',
+        'doc_label'      => '',            // leer = «Offerte» / «Rechnung» …
+        'show_pos'       => 1,
+        'show_images'    => 1,
+        'show_desc'      => 1,
+        'show_customer_no' => 1,
+        'show_uid'       => 1,
+        'signoff'        => '',            // Grussformel nach dem Schlusstext, Platzhalter {firma}
     ];
 
     /** @return list<array> */
@@ -100,6 +107,11 @@ final class DocTemplate
         $out['page_numbers'] = !empty($in['page_numbers']) ? 1 : 0;
         $out['intro_default'] = mb_substr(trim((string) ($in['intro_default'] ?? '')), 0, 2000);
         $out['closing_default'] = mb_substr(trim((string) ($in['closing_default'] ?? '')), 0, 2000);
+        $out['doc_label'] = mb_substr(trim(preg_replace('/\s+/', ' ', (string) ($in['doc_label'] ?? '')) ?? ''), 0, 30);
+        foreach (['show_pos', 'show_images', 'show_desc', 'show_customer_no', 'show_uid'] as $k) {
+            $out[$k] = !empty($in[$k]) ? 1 : 0;
+        }
+        $out['signoff'] = mb_substr(trim((string) ($in['signoff'] ?? '')), 0, 300);
         return $out;
     }
 
@@ -111,6 +123,12 @@ final class DocTemplate
             '{firma}' => (string) Settings::get('company_name'), '{nummer}' => $number, '{uid}' => $uid, '{datum}' => date('d.m.Y'),
         ]);
         return trim(preg_replace('/(\s·\s)+$/u', '', $line) ?? $line);
+    }
+
+    /** Grussformel mit Platzhalter {firma}. */
+    public static function signoffText(array $cfg): string
+    {
+        return trim(strtr((string) $cfg['signoff'], ['{firma}' => (string) Settings::get('company_name')]));
     }
 
     /** Standardtexte der Vorlage für neue Dokumente (Einleitung/Schluss). */

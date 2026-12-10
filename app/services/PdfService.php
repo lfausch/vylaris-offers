@@ -313,7 +313,7 @@ final class PdfService
         $pdf->SetXY($rx, $rightY);
         $pdf->SetFont('Helvetica', 'B', 8);
         $pdf->SetTextColor(...$brand);
-        $pdf->Cell(80, 4, self::t(mb_strtoupper($d['label'])), 0, 2, 'R');
+        $pdf->Cell(80, 4, self::t(mb_strtoupper($tpl['doc_label'] !== '' ? $tpl['doc_label'] : $d['label'])), 0, 2, 'R');
         $pdf->SetFont('Helvetica', 'B', 17);
         $pdf->SetTextColor(15, 23, 42);
         $pdf->Cell(80, 8, self::t($d['number']), 0, 2, 'R');
@@ -322,7 +322,7 @@ final class PdfService
         foreach ($d['dates'] as $k => $v) {
             $pdf->Cell(80, 4.6, self::t("$k: $v"), 0, 2, 'R');
         }
-        if (!empty($d['customer']['customer_no'])) {
+        if ($tpl['show_customer_no'] && !empty($d['customer']['customer_no'])) {
             $pdf->Cell(80, 4.6, self::t('Kunden-Nr.: ' . $d['customer']['customer_no']), 0, 2, 'R');
         }
         $lineY = max(45.0, $leftEnd + 2, $pdf->GetY() + 2);
@@ -365,7 +365,7 @@ final class PdfService
         $pdf->Ln(4);
 
         // Positionen
-        $cols = [10, $W - 90, 22, 28, 30];
+        $cols = $tpl['show_pos'] ? [10, $W - 90, 22, 28, 30] : [0, $W - 80, 22, 28, 30];
         $style = $tpl['table_style'];
         $head = static function () use ($pdf, $cols, $cur, $style, $brand, $m, $W): void {
             $pdf->SetFont('Helvetica', 'B', 8);
@@ -373,7 +373,9 @@ final class PdfService
             $pdf->SetTextColor(...($style === 'filled' ? [100, 110, 125] : [60, 70, 85]));
             $pdf->SetFillColor(241, 245, 249);
             $h = $style === 'minimal' ? 6 : 7;
-            $pdf->Cell($cols[0], $h, 'Pos.', 0, 0, 'L', $fill);
+            if ($cols[0] > 0) {
+                $pdf->Cell($cols[0], $h, 'Pos.', 0, 0, 'L', $fill);
+            }
             $pdf->Cell($cols[1], $h, 'Bezeichnung', 0, 0, 'L', $fill);
             $pdf->Cell($cols[2], $h, 'Menge', 0, 0, 'R', $fill);
             $pdf->Cell($cols[3], $h, 'Preis', 0, 0, 'R', $fill);
@@ -388,7 +390,7 @@ final class PdfService
         $multiTax = count(array_unique(array_map(static fn($i) => $i['tax_rate'] . '|' . $i['tax_label'], $d['items']))) > 1 && TaxService::liable();
         foreach ($d['items'] as $it) {
             $sub = [];
-            if ($it['description']) {
+            if ($tpl['show_desc'] && $it['description']) {
                 $sub[] = trim((string) $it['description']);
             }
             if ((float) $it['line_discount'] > 0) {
@@ -397,7 +399,7 @@ final class PdfService
             if ($multiTax) {
                 $sub[] = $it['tax_label'] ?: ('Steuer ' . rate($it['tax_rate']));
             }
-            $imgFile = ItemImage::exists($it['image'] ?? null) ? ItemImage::path((string) $it['image']) : null;
+            $imgFile = $tpl['show_images'] && ItemImage::exists($it['image'] ?? null) ? ItemImage::path((string) $it['image']) : null;
             $imgBox = 17.0;
             $off = $imgFile ? $imgBox + 3 : 0.0;
             $tw = $cols[1] - 2 - $off;
@@ -414,7 +416,9 @@ final class PdfService
             $pdf->SetTextColor(150, 160, 175);
             $pdf->SetFont('Helvetica', '', 8.5);
             $pdf->SetXY(self::$margin, $y);
-            $pdf->Cell($cols[0], 4.8, (string) $it['position'], 0, 0);
+            if ($cols[0] > 0) {
+                $pdf->Cell($cols[0], 4.8, (string) $it['position'], 0, 0);
+            }
             if ($imgFile && ($sz = @getimagesize($imgFile))) {
                 $ratio = $sz[0] / max(1, $sz[1]);
                 $iw = $ratio >= 1 ? $imgBox : $imgBox * $ratio;
@@ -585,7 +589,14 @@ final class PdfService
             $pdf->SetTextColor(70, 80, 95);
             $pdf->MultiCell($W, 4.6, self::t($d['footer']));
         }
-        if (self::uidLine() !== '') {
+        $signoff = DocTemplate::signoffText($tpl);
+        if ($signoff !== '') {
+            $pdf->Ln(3);
+            $pdf->SetFont('Helvetica', '', 9.5);
+            $pdf->SetTextColor(40, 50, 65);
+            $pdf->MultiCell($W, 4.8, self::t($signoff));
+        }
+        if ($tpl['show_uid'] && self::uidLine() !== '') {
             $pdf->Ln(2);
             $pdf->SetFont('Helvetica', '', 7.5);
             $pdf->SetTextColor(130, 140, 155);

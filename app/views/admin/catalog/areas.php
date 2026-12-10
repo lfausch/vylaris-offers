@@ -11,7 +11,7 @@ include APP_DIR . '/views/partials/page-header.php';
         <span class="kpi-icon <?= $a['type'] === 'digital' ? 'bg-sky-50 text-sky-600' : 'bg-amber-50 text-amber-600' ?>"><i class="bx <?= e($a['icon']) ?>"></i></span>
         <div class="flex gap-1">
           <button type="button" class="btn btn-ghost btn-icon" data-modal-open="modal-area" data-modal-title="Produktbereich bearbeiten" data-fill="<?= json_attr(array_intersect_key($a, array_flip(['id', 'name', 'type', 'description', 'icon', 'active', 'sort']))) ?>" data-tip="Bearbeiten" aria-label="Bearbeiten"><i class="bx bx-edit text-lg"></i></button>
-          <form method="post" action="<?= e(url('admin/areas/' . $a['id'] . '/delete')) ?>" data-confirm="Produktbereich „<?= e($a['name']) ?>“ löschen?" data-confirm-label="Löschen"><?= csrf_field() ?>
+          <form method="post" action="<?= e(url('admin/areas/' . $a['id'] . '/delete')) ?>" data-undo="Produktbereich „<?= e($a['name']) ?>“ löschen?"><?= csrf_field() ?>
             <button class="btn btn-ghost btn-icon text-slate-400 hover:text-rose-600" data-tip="Löschen" aria-label="Löschen"><i class="bx bx-trash text-lg"></i></button></form>
         </div>
       </div>
@@ -27,11 +27,11 @@ include APP_DIR . '/views/partials/page-header.php';
 </div>
 
 <div class="reveal mt-8 grid gap-4 md:grid-cols-2">
-  <div class="rounded-2xl bg-sky-50/60 p-5 ring-1 ring-sky-100">
+  <div class="rounded-xl bg-sky-50/60 p-5 ring-1 ring-sky-100">
     <p class="flex items-center gap-2 font-semibold text-sky-900"><i class="bx bx-cloud text-xl"></i>Kategorie Digital</p>
     <p class="mt-1.5 text-sm leading-relaxed text-sky-900/80">Keine Versandkosten. Im Auftrag: Liefer-E-Mail, Download-/Zugangslink sowie Zugangsdaten und Lizenzschlüssel, die der Kunde im Portal sieht.</p>
   </div>
-  <div class="rounded-2xl bg-amber-50/60 p-5 ring-1 ring-amber-100">
+  <div class="rounded-xl bg-amber-50/60 p-5 ring-1 ring-amber-100">
     <p class="flex items-center gap-2 font-semibold text-amber-900"><i class="bx bx-box text-xl"></i>Kategorie Physisch</p>
     <p class="mt-1.5 text-sm leading-relaxed text-amber-900/80">Versandart und -kosten in der Offerte, abweichende Lieferadresse. Im Auftrag: Versandstatus, Transporteur, Sendungsnummer und Tracking-Link.</p>
   </div>

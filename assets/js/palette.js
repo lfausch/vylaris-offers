@@ -54,8 +54,8 @@
     root.className = 'fixed inset-0 z-[90] hidden items-start justify-center p-4 pt-[12vh]';
     root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', 'Suche und Befehle');
     root.innerHTML = `
-      <div class="absolute inset-0 bg-slate-900/45 backdrop-blur-[3px]" data-pal-close></div>
-      <div class="relative w-full max-w-xl overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-slate-200">
+      <div class="absolute inset-0 bg-black/45 backdrop-blur-[3px]" data-pal-close></div>
+      <div class="relative w-full max-w-xl overflow-hidden rounded-xl bg-surface shadow-2xl ring-1 ring-slate-200">
         <div class="flex items-center gap-3 border-b border-slate-100 px-4">
           <i class="bx bx-search text-xl text-slate-400"></i>
           <input class="h-14 min-w-0 flex-1 bg-transparent text-[15px] text-slate-900 outline-none placeholder:text-slate-400" placeholder="Kunde, Offerte, Auftrag, Rechnung oder Befehl …" autocomplete="off" spellcheck="false" aria-label="Suche">
@@ -63,7 +63,7 @@
         </div>
         <div class="max-h-[52vh] overflow-y-auto p-2" role="listbox"></div>
         <div class="flex items-center justify-between gap-3 border-t border-slate-100 bg-slate-50 px-4 py-2 text-[11px] text-slate-500">
-          <span><kbd class="rounded bg-white px-1 ring-1 ring-slate-200">↑</kbd> <kbd class="rounded bg-white px-1 ring-1 ring-slate-200">↓</kbd> wählen · <kbd class="rounded bg-white px-1 ring-1 ring-slate-200">↵</kbd> öffnen</span>
+          <span><kbd class="rounded bg-surface px-1 ring-1 ring-slate-200">↑</kbd> <kbd class="rounded bg-surface px-1 ring-1 ring-slate-200">↓</kbd> wählen · <kbd class="rounded bg-surface px-1 ring-1 ring-slate-200">↵</kbd> öffnen</span>
           <button type="button" class="font-medium text-brand-700 hover:underline" data-pal-help>Tastaturkürzel</button>
         </div>
       </div>`;
@@ -171,8 +171,8 @@
     if (!helpEl) {
       helpEl = document.createElement('div');
       helpEl.className = 'fixed inset-0 z-[90] flex items-center justify-center p-4';
-      helpEl.innerHTML = `<div class="absolute inset-0 bg-slate-900/45 backdrop-blur-[3px]" data-h-close></div>
-        <div class="relative w-full max-w-md rounded-2xl bg-white p-5 shadow-2xl ring-1 ring-slate-200 sm:p-6" role="dialog" aria-modal="true" aria-label="Tastaturkürzel">
+      helpEl.innerHTML = `<div class="absolute inset-0 bg-black/45 backdrop-blur-[3px]" data-h-close></div>
+        <div class="relative w-full max-w-md rounded-xl bg-surface p-5 shadow-2xl ring-1 ring-slate-200 sm:p-6" role="dialog" aria-modal="true" aria-label="Tastaturkürzel">
           <div class="mb-3 flex items-center justify-between"><h3 class="text-base font-semibold text-slate-900"><i class="bx bx-command mr-1.5 align-middle text-slate-400"></i>Tastaturkürzel</h3>
           <button type="button" class="btn btn-ghost btn-icon" data-h-close aria-label="Schliessen"><i class="bx bx-x text-2xl"></i></button></div>
           <dl class="divide-y divide-slate-100 text-sm">${SHORTS.map(([k, d]) => `<div class="flex items-center justify-between gap-4 py-2"><dt class="text-slate-600">${esc(d)}</dt><dd><kbd class="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700">${esc(k)}</kbd></dd></div>`).join('')}</dl>
@@ -182,6 +182,7 @@
     }
     helpEl.classList.remove('hidden'); helpEl.classList.add('flex');
   };
+  window.appShortcutHelp = help;
   const helpOpen = () => helpEl && !helpEl.classList.contains('hidden');
 
   /* ------------------------------------------------ Tastatur */

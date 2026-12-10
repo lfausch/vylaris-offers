@@ -61,11 +61,15 @@ $revenue = array_sum(array_map(static fn($o) => $o['status'] !== 'cancelled' ? (
         <div class="min-w-0"><p class="truncate font-semibold text-slate-900"><?= e(customer_name($customer)) ?></p><p class="truncate text-sm text-slate-500"><?= e(customer_person($customer)) ?></p></div>
       </div>
       <dl class="mt-5 space-y-3 text-sm">
-        <div class="flex gap-3"><dt><i class="bx bx-envelope text-lg text-slate-400"></i></dt><dd class="min-w-0 truncate"><a class="link" href="mailto:<?= e($customer['email']) ?>"><?= e($customer['email']) ?></a></dd></div>
-        <?php foreach (['phone' => 'bx-phone', 'mobile' => 'bx-mobile'] as $f => $ic): if ($customer[$f]): ?>
-          <div class="flex gap-3"><dt><i class="bx <?= $ic ?> text-lg text-slate-400"></i></dt><dd><a class="hover:text-brand-700" href="tel:<?= e(preg_replace('/[^+\d]/', '', $customer[$f])) ?>"><?= e($customer[$f]) ?></a></dd></div>
-        <?php endif; endforeach; ?>
-        <?php if ($customer['website']): ?><div class="flex gap-3"><dt><i class="bx bx-globe text-lg text-slate-400"></i></dt><dd class="min-w-0 truncate"><a class="link" href="<?= e($customer['website']) ?>" target="_blank" rel="noopener noreferrer"><?= e(preg_replace('#^https?://#', '', $customer['website'])) ?></a></dd></div><?php endif; ?>
+        <?php $ie = url('admin/customers/' . $customer['id'] . '/field');
+        foreach ([['email', 'bx-envelope', 'E-Mail-Adresse', 'email', 'mailto:'], ['phone', 'bx-phone', 'Telefon', 'tel', 'tel:'], ['mobile', 'bx-mobile', 'Mobil', 'tel', 'tel:'], ['website', 'bx-globe', 'Website', 'url', '']] as [$f, $ic, $lbl, $type, $pre]):
+          $val = (string) ($customer[$f] ?? ''); ?>
+          <div class="flex gap-3"><dt><i class="bx <?= $ic ?> text-lg text-slate-400"></i></dt>
+            <dd class="min-w-0 flex-1"><span class="ie" data-inline data-url="<?= e($ie) ?>" data-field="<?= $f ?>" data-label="<?= e($lbl) ?>" data-type="<?= $type ?>" data-prefix="<?= $pre ?>" data-value="<?= e($val) ?>">
+              <span class="ie-view min-w-0 truncate"><?php if ($val !== ''): ?><a class="<?= $f === 'email' || $f === 'website' ? 'link' : 'hover:text-brand-700' ?>" data-ie-link href="<?= e($pre . ($pre === 'tel:' ? preg_replace('/[^+\d]/', '', $val) : $val)) ?>"<?= $f === 'website' ? ' target="_blank" rel="noopener noreferrer"' : '' ?>><?= e($f === 'website' ? preg_replace('#^https?://#', '', $val) : $val) ?></a><?php else: ?><span class="text-slate-400" data-ie-empty><?= e($lbl) ?> hinzufügen</span><?php endif; ?></span>
+              <button type="button" class="ie-btn" data-inline-edit aria-label="<?= e($lbl) ?> bearbeiten"><i class="bx bx-pencil"></i></button>
+            </span></dd></div>
+        <?php endforeach; ?>
         <div class="flex gap-3"><dt><i class="bx bx-map text-lg text-slate-400"></i></dt><dd class="leading-relaxed"><?= implode('<br>', array_map('e', array_filter([$customer['street'], $customer['address_extra'], trim($customer['zip'] . ' ' . $customer['city']), country_name($customer['country'])]))) ?></dd></div>
       </dl>
     </section>
@@ -121,7 +125,7 @@ $revenue = array_sum(array_map(static fn($o) => $o['status'] !== 'cancelled' ? (
     <?php endif; ?>
 
     <?php if (!$offers): ?>
-      <form method="post" action="<?= e(url('admin/customers/' . $customer['id'] . '/delete')) ?>" data-confirm="Kunde „<?= e(customer_name($customer)) ?>“ endgültig löschen?" data-confirm-label="Löschen"><?= csrf_field() ?>
+      <form method="post" action="<?= e(url('admin/customers/' . $customer['id'] . '/delete')) ?>" data-undo="Kunde „<?= e(customer_name($customer)) ?>“ endgültig löschen?"><?= csrf_field() ?>
         <button class="btn btn-ghost btn-sm w-full text-rose-600 hover:bg-rose-50 hover:text-rose-700"><i class="bx bx-trash"></i>Kunde löschen</button>
       </form>
     <?php endif; ?>

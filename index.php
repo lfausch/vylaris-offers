@@ -120,13 +120,18 @@ $r->post('/admin/users/{id}/reset-2fa', [TwoFactorController::class, 'adminReset
 
 /* ------------------------------------------------------------ Admin */
 $r->get('/admin', [DashboardController::class, 'index']);
+$r->get('/admin/version/{type}/{id}', [DashboardController::class, 'version']);
 
 $r->get('/admin/customers', [CustomerController::class, 'index']);
+$r->get('/admin/customers/similar', [CustomerController::class, 'similar']);
+$r->get('/admin/customers/duplicates', [CustomerController::class, 'duplicates']);
+$r->post('/admin/customers/merge', [CustomerController::class, 'merge']);
 $r->get('/admin/customers/new', [CustomerController::class, 'create']);
 $r->post('/admin/customers', [CustomerController::class, 'store']);
 $r->get('/admin/customers/{id}', [CustomerController::class, 'show']);
 $r->get('/admin/customers/{id}/edit', [CustomerController::class, 'edit']);
 $r->post('/admin/customers/{id}', [CustomerController::class, 'update']);
+$r->post('/admin/customers/{id}/field', [CustomerController::class, 'field']);
 $r->post('/admin/customers/{id}/delete', [CustomerController::class, 'destroy']);
 $r->post('/admin/customers/{id}/portal-link', [CustomerController::class, 'sendPortalLink']);
 $r->post('/admin/customers/{id}/privacy-export', [CustomerController::class, 'privacyExport']);
@@ -143,6 +148,10 @@ $r->post('/admin/offers/{id}/send', [OfferController::class, 'send']);
 $r->post('/admin/orders/{id}/delete', [OrderController::class, 'destroy']);
 $r->post('/admin/offers/{id}/delete', [OfferController::class, 'destroy']);
 
+$r->get('/admin/followups', [FollowUpController::class, 'index']);
+$r->get('/admin/offers/{id}/followup', [FollowUpController::class, 'compose']);
+$r->post('/admin/offers/{id}/followup', [FollowUpController::class, 'send']);
+$r->post('/admin/offers/{id}/followup/snooze', [FollowUpController::class, 'snooze']);
 $r->get('/admin/orders', [OrderController::class, 'index']);
 $r->get('/admin/orders/{id}', [OrderController::class, 'show']);
 $r->post('/admin/orders/{id}/responsible', [OrderController::class, 'assign']);
@@ -221,6 +230,10 @@ $r->get('/admin/search', [SearchController::class, 'query']);
 $r->get('/admin/ai', [AiController::class, 'index']);
 $r->post('/admin/ai', [AiController::class, 'save']);
 $r->post('/admin/ai/import-url', [AiController::class, 'importUrl']);
+$r->get('/admin/clip', [AiController::class, 'clip']);
+$r->post('/admin/ai/clip', [AiController::class, 'clipSave']);
+$r->get('/admin/ai/clips', [AiController::class, 'clips']);
+$r->post('/admin/ai/clips/delete', [AiController::class, 'clipDelete']);
 $r->get('/admin/integrations', [IntegrationController::class, 'index']);
 $r->get('/admin/integrations/journal', [IntegrationController::class, 'journal']);
 $r->post('/admin/integrations/tokens', [IntegrationController::class, 'createToken']);

@@ -7,10 +7,10 @@ $base = rtrim(url(''), '/');
 $evLabels = Webhooks::EVENTS;
 ?>
 <?php if ($once): ?>
-<div class="reveal mb-6 rounded-2xl bg-emerald-50 p-5 ring-1 ring-emerald-200">
+<div class="reveal mb-6 rounded-xl bg-emerald-50 p-5 ring-1 ring-emerald-200">
   <p class="text-sm font-semibold text-emerald-900"><i class="bx bx-key align-middle"></i> <?= $once['type'] === 'token' ? 'API-Token' : 'Webhook-Secret' ?> für „<?= e($once['name']) ?>“</p>
   <p class="mt-1 text-sm text-emerald-800">Wird <strong>nur jetzt einmal</strong> angezeigt – bitte sofort sicher speichern.</p>
-  <code class="mt-3 block select-all break-all rounded-xl bg-white p-3 text-sm text-slate-900 ring-1 ring-emerald-200"><?= e($once['value']) ?></code>
+  <code class="mt-3 block select-all break-all rounded-xl bg-surface p-3 text-sm text-slate-900 ring-1 ring-emerald-200"><?= e($once['value']) ?></code>
 </div>
 <?php endif; ?>
 
@@ -18,7 +18,7 @@ $evLabels = Webhooks::EVENTS;
   <section class="reveal card p-5 sm:p-6">
     <h2 class="text-sm font-semibold text-slate-900"><i class="bx bx-code-curly align-middle text-slate-400"></i> API (nur lesend)</h2>
     <p class="mt-1 text-sm text-slate-500">Basis-URL: <code><?= e($base) ?>/api/v1</code> · Header <code>Authorization: Bearer &lt;Token&gt;</code>. Endpunkte: <code>/ping</code>, <code>/invoices</code>, <code>/offers</code>, <code>/orders</code>, <code>/customers</code> (je auch <code>/{id}</code>). Filter: <code>status</code>, <code>from</code>, <code>to</code> (YYYY-MM-DD), <code>customer_id</code>, <code>page</code>, <code>per_page</code> (max. 100). Limit: 120 Anfragen/Minute.</p>
-    <pre class="mt-3 overflow-x-auto rounded-xl bg-slate-900 p-3 text-xs text-slate-100">curl -H "Authorization: Bearer omk_…" \
+    <pre class="mt-3 overflow-x-auto rounded-xl bg-[#0b1220] p-3 text-xs text-[#e2e8f0]">curl -H "Authorization: Bearer omk_…" \
   "<?= e($base) ?>/api/v1/invoices?from=<?= date('Y-m-01') ?>"</pre>
     <p class="mt-2 text-xs text-slate-400">Kundendaten (Name, Adresse, E-Mail) liefert die API nur mit dem Bereich „Kunden“. Rechnungsentwürfe werden nie ausgegeben.</p>
 

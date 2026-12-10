@@ -16,7 +16,7 @@ final class Brand
     public static function watermark(bool $fixed = false): string
     {
         $pos = $fixed ? 'position:fixed!important;left:0!important;bottom:0!important;z-index:2147483000!important;' : '';
-        return '<div data-powered-by style="' . $pos . 'display:block!important;visibility:visible!important;opacity:1!important;clip:auto!important;transform:none!important;padding:10px 20px!important;text-align:left!important;font:500 11px/1.3 Inter,system-ui,sans-serif!important;letter-spacing:.02em!important;background:#fff!important;border-top:1px solid #f1f5f9!important;">'
+        return '<div data-powered-by style="' . $pos . 'display:block!important;visibility:visible!important;opacity:1!important;clip:auto!important;transform:none!important;padding:10px 20px!important;text-align:left!important;font:500 11px/1.3 Inter,system-ui,sans-serif!important;letter-spacing:.02em!important;background:var(--surface,#fff)!important;border-top:1px solid var(--color-slate-100,#f1f5f9)!important;">'
             . '<a href="' . self::POWERED_URL . '" target="_blank" rel="noopener" data-powered-link style="display:inline!important;visibility:visible!important;opacity:1!important;color:#64748b!important;text-decoration:none!important;" title="VylarisOffers – vylaris.ch">'
             . 'Powered by <strong style="color:var(--brand,#4f46e5)!important;font-weight:700!important">VylarisOffers</strong></a></div>';
     }

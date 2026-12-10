@@ -16,16 +16,15 @@ $kpis = [
     ['Annahmequote', $stats['acceptance'] === null ? '–' : $stats['acceptance'] . ' %', 'letzte 12 Monate', 'bx-target-lock', 'bg-violet-50 text-violet-600', 'admin/offers'],
 ];
 ?>
-<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+<div class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-5">
   <?php foreach ($kpis as $i => [$label, $value, $sub, $icon, $cls, $href]): ?>
-    <a href="<?= e(url($href)) ?>" class="reveal reveal-delay-<?= min(3, $i) ?> card card-hover group p-5">
-      <div class="flex items-start justify-between">
-        <span class="kpi-icon <?= $cls ?> transition-transform duration-300 group-hover:scale-105"><i class="bx <?= $icon ?>"></i></span>
-        <i class="bx bx-right-arrow-alt text-xl text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-slate-500"></i>
+    <a href="<?= e(url($href)) ?>" class="reveal reveal-delay-<?= min(3, $i) ?> card card-hover group flex flex-col p-4">
+      <div class="flex items-start justify-between gap-2">
+        <p class="min-w-0 flex-1 pt-1 text-[13px] font-medium leading-snug text-slate-500"><?= e($label) ?></p>
+        <span class="grid size-8 shrink-0 place-items-center rounded-lg text-lg <?= $cls ?>"><i class="bx <?= $icon ?>"></i></span>
       </div>
-      <p class="mt-4 text-sm font-medium text-slate-500"><?= e($label) ?></p>
-      <p class="mt-1 text-2xl font-bold tracking-tight text-slate-900 tabular"><?= e($value) ?></p>
-      <p class="mt-1 text-xs text-slate-400"><?= e($sub) ?></p>
+      <p class="mt-3 whitespace-nowrap text-xl font-semibold sm:text-2xl tracking-tight text-slate-900 tabular"><?= e($value) ?></p>
+      <p class="mt-0.5 text-xs text-slate-500"><?= e($sub) ?></p>
     </a>
   <?php endforeach; ?>
 </div>
@@ -33,7 +32,7 @@ $kpis = [
 <?php
 $tones = ['rose' => 'bg-rose-50 text-rose-600', 'amber' => 'bg-amber-50 text-amber-600', 'sky' => 'bg-sky-50 text-sky-600', 'brand' => 'bg-brand-50 text-brand-600', 'slate' => 'bg-slate-100 text-slate-500'];
 ?>
-<section class="reveal card mt-6" aria-labelledby="todo-title">
+<section id="todo" class="reveal card mt-6 scroll-mt-20" aria-labelledby="todo-title">
   <div class="card-header"><h2 class="card-title" id="todo-title"><i class="bx bx-check-square"></i>Heute zu tun</h2>
     <?php if ($todos): ?><span class="badge badge-slate"><?= count($todos) ?> <?= count($todos) === 1 ? 'Punkt' : 'Punkte' ?></span><?php endif; ?></div>
   <?php if ($todos): ?>
@@ -41,7 +40,7 @@ $tones = ['rose' => 'bg-rose-50 text-rose-600', 'amber' => 'bg-amber-50 text-amb
     <?php foreach ($todos as $t): ?>
     <li class="md:border-b md:border-slate-100">
       <a href="<?= e(url($t['href'])) ?>" class="flex items-center gap-3.5 px-5 py-3.5 transition hover:bg-slate-50 sm:px-6">
-        <span class="grid size-10 shrink-0 place-items-center rounded-xl text-xl <?= $tones[$t['tone']] ?? $tones['slate'] ?>"><i class="bx <?= e($t['icon']) ?>"></i></span>
+        <span class="grid size-10 shrink-0 place-items-center rounded-lg text-xl <?= $tones[$t['tone']] ?? $tones['slate'] ?>"><i class="bx <?= e($t['icon']) ?>"></i></span>
         <span class="min-w-0 flex-1"><span class="block text-sm font-medium text-slate-900"><?= e($t['label']) ?></span><span class="block truncate text-xs text-slate-500"><?= e($t['detail']) ?></span></span>
         <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-sm font-semibold text-slate-700 tabular"><?= (int) $t['count'] ?></span>
         <i class="bx bx-chevron-right text-xl text-slate-300"></i>

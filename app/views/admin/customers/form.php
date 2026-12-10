@@ -2,18 +2,22 @@
 $isNew = empty($customer['id']);
 $title = $isNew ? 'Neuer Kunde' : 'Kunde bearbeiten';
 $subtitle = $isNew ? 'Erfassen Sie Stammdaten und Adresse.' : e(customer_name($customer)) . ' · ' . e($customer['customer_no']);
-$scripts = ['js/draft.js'];
+$scripts = ['js/draft.js', 'js/customer-dup.js', 'js/version-guard.js'];
 $back = $isNew ? ['admin/customers', 'Kunden'] : ['admin/customers/' . $customer['id'], 'Zurück zum Kunden'];
 include APP_DIR . '/views/partials/page-header.php';
 $v = static fn(string $k) => e($customer[$k] ?? '');
 $err = static fn(string $k) => isset($errors[$k]) ? '<p class="error-text"><i class="bx bx-error-circle"></i>' . e($errors[$k]) . '</p>' : '';
 $cls = static fn(string $k) => isset($errors[$k]) ? ' input-error' : '';
 ?>
-<?php if ($errors): ?>
-  <div class="reveal mb-6 flex gap-3 rounded-2xl bg-rose-50 p-4 text-sm text-rose-800 ring-1 ring-rose-200" role="alert"><i class="bx bx-error-circle text-xl"></i><div><p class="font-semibold">Bitte prüfen Sie die Eingaben.</p><p><?= count($errors) ?> Feld(er) benötigen Ihre Aufmerksamkeit.</p></div></div>
+<?php if (!empty($conflict)): ?>
+  <div class="reveal mb-6 flex gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900" role="alert"><i class="bx bx-error text-xl"></i><div><p class="font-semibold">Dieser Kunde wurde inzwischen geändert.</p><p><?= e($conflict) ?></p></div></div>
 <?php endif; ?>
-<form method="post" action="<?= e(url($isNew ? 'admin/customers' : 'admin/customers/' . $customer['id'])) ?>" class="grid gap-6 lg:grid-cols-3" data-draft="customer-<?= $isNew ? 'new' : (int) $customer['id'] ?>"<?= $_POST ? ' data-draft-posted' : '' ?> data-wizard<?= ($_POST['_wizard'] ?? '') === '1' ? ' data-wizard-start="1"' : '' ?> data-wizard-order="contact,address,details,summary" novalidate>
+<?php if ($errors): ?>
+  <div class="reveal mb-6 flex gap-3 rounded-xl bg-rose-50 p-4 text-sm text-rose-800 ring-1 ring-rose-200" role="alert"><i class="bx bx-error-circle text-xl"></i><div><p class="font-semibold">Bitte prüfen Sie die Eingaben.</p><p><?= count($errors) ?> Feld(er) benötigen Ihre Aufmerksamkeit.</p></div></div>
+<?php endif; ?>
+<form method="post"<?= !$isNew ? ' data-version-url="' . e(url('admin/version/customer/' . (int) $customer['id'])) . '" data-version="' . e((string) ($customer['updated_at'] ?? '')) . '"' : '' ?> data-dup-url="<?= e(url('admin/customers/similar')) ?>" data-dup-exclude="<?= (int) ($customer['id'] ?? 0) ?>" action="<?= e(url($isNew ? 'admin/customers' : 'admin/customers/' . $customer['id'])) ?>" class="grid gap-6 lg:grid-cols-3" data-draft="customer-<?= $isNew ? 'new' : (int) $customer['id'] ?>"<?= $_POST ? ' data-draft-posted' : '' ?> data-wizard<?= ($_POST['_wizard'] ?? '') === '1' ? ' data-wizard-start="1"' : '' ?> data-wizard-order="contact,address,details,summary" novalidate>
   <?= csrf_field() ?>
+  <?php if (!$isNew): ?><input type="hidden" name="_v" value="<?= e((string) ($customer['updated_at'] ?? '')) ?>"><?php endif; ?>
   <div class="space-y-6 lg:col-span-2">
     <section class="reveal card" data-step="contact" data-step-title="Kontakt" data-step-icon="bx-id-card">
       <div class="card-header"><h2 class="card-title"><i class="bx bx-id-card"></i>Kontakt</h2></div>
@@ -26,6 +30,7 @@ $cls = static fn(string $k) => isset($errors[$k]) ? ' input-error' : '';
         <div class="sm:col-span-2"><label class="label" for="last_name">Nachname</label><input class="input<?= $cls('last_name') ?>" id="last_name" name="last_name" data-sum="Nachname" value="<?= $v('last_name') ?>" autocomplete="off"></div>
         <div class="sm:col-span-6 -mt-2"><?= $err('last_name') ?></div>
         <div class="sm:col-span-6"><label class="label" for="company">Firma <span class="font-normal text-slate-400">(optional)</span></label><input class="input" id="company" name="company" data-sum="Firma" value="<?= $v('company') ?>"></div>
+        <div class="sm:col-span-6" data-dup-hint hidden></div>
         <div class="sm:col-span-3"><label class="label" for="email">E-Mail <span class="text-rose-500">*</span></label><input class="input<?= $cls('email') ?>" type="email" id="email" name="email" data-sum="E-Mail" value="<?= $v('email') ?>" required><?= $err('email') ?><p class="hint">Wird auch für die Anmeldung im Kundenportal verwendet.</p></div>
         <div class="sm:col-span-3"><label class="label" for="phone">Telefon</label><input class="input" type="tel" id="phone" name="phone" data-sum="Telefon" value="<?= $v('phone') ?>"></div>
         <div class="sm:col-span-3"><label class="label" for="mobile">Mobile</label><input class="input" type="tel" id="mobile" name="mobile" data-sum="Mobile" value="<?= $v('mobile') ?>"></div>

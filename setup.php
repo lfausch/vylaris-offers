@@ -10,7 +10,7 @@ declare(strict_types=1);
 
 define('APP_ROOT', __DIR__);
 define('APP_DIR', __DIR__ . '/app');
-define('APP_VERSION', '2.3.0');
+define('APP_VERSION', '3.1.0');
 
 $configFile = APP_DIR . '/config.php';
 $lockFile = APP_ROOT . '/storage/install.lock';
@@ -630,8 +630,8 @@ $steps = [1 => 'System', 2 => 'Datenbank', 3 => 'Firma', 4 => 'Zahlung', 5 => 'E
 <style type="text/tailwindcss">
 @theme { --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif; --color-brand-50:#eef2ff; --color-brand-100:#e0e7ff; --color-brand-500:#6366f1; --color-brand-600:#4f46e5; --color-brand-700:#4338ca; }
 @layer components {
-  .btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-4 disabled:opacity-60 active:scale-[.98]; }
-  .btn-primary { @apply bg-brand-600 text-white shadow-sm shadow-brand-600/25 hover:bg-brand-700 hover:-translate-y-px focus-visible:ring-brand-500/30; }
+  .btn { @apply inline-flex items-center justify-center gap-2 min-h-10 rounded-lg px-4 py-2 text-sm font-semibold transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-4 disabled:opacity-60; }
+  .btn-primary { @apply bg-brand-600 text-white shadow-xs hover:bg-brand-700 focus-visible:ring-brand-500/30; }
   .btn-secondary { @apply bg-white text-slate-700 ring-1 ring-inset ring-slate-200 hover:bg-slate-50; }
   .btn-ghost { @apply text-slate-600 hover:bg-slate-100; }
   .input { @apply block w-full rounded-xl border-0 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-sm ring-1 ring-inset ring-slate-200 placeholder:text-slate-400 transition hover:ring-slate-300 focus:ring-2 focus:ring-brand-500 focus:outline-none; }

@@ -15,7 +15,7 @@ $attachments = AttachmentService::forEntity($attType, (int) $attId);
         </div>
         <form method="post" action="<?= e(url('admin/attachments/' . $a['id'] . '/visibility')) ?>"><?= csrf_field() ?>
           <button class="badge <?= $a['customer_visible'] ? 'badge-emerald' : 'badge-slate' ?>" data-tip="<?= $a['customer_visible'] ? 'Für Kunden sichtbar – klicken zum Verbergen' : 'Nur intern – klicken, um für Kunden freizugeben' ?>"><i class="bx <?= $a['customer_visible'] ? 'bx-show' : 'bx-hide' ?>"></i><?= $a['customer_visible'] ? 'Kunde' : 'intern' ?></button></form>
-        <form method="post" action="<?= e(url('admin/attachments/' . $a['id'] . '/delete')) ?>" data-confirm="Anhang „<?= e($a['original_name']) ?>“ löschen?" data-confirm-label="Löschen"><?= csrf_field() ?>
+        <form method="post" action="<?= e(url('admin/attachments/' . $a['id'] . '/delete')) ?>" data-undo="Anhang „<?= e($a['original_name']) ?>“ löschen?"><?= csrf_field() ?>
           <button class="btn btn-ghost btn-icon size-8 text-rose-500" aria-label="Löschen"><i class="bx bx-trash"></i></button></form>
       </li>
     <?php endforeach; ?>

@@ -3,7 +3,7 @@ $isNew = empty($tpl['id']);
 $title = $isNew ? 'Neue Dokumentvorlage' : 'Vorlage: ' . $tpl['name'];
 $subtitle = 'Änderungen erscheinen sofort in der Vorschau. Sie gelten für alle Dokumente, die diese Vorlage verwenden.';
 $back = ['admin/doc-templates', 'Dokumentvorlagen'];
-$scripts = ['js/doc-template.js'];
+$scripts = ['js/doc-template.js', 'js/version-guard.js'];
 include APP_DIR . '/views/partials/page-header.php';
 $brand = (string) Settings::get('brand_color', '#4f46e5');
 $sel = static fn($a, $b) => (string) $a === (string) $b ? ' selected' : '';
@@ -11,10 +11,11 @@ $chk = static fn($v) => $v ? ' checked' : '';
 $hasLogo = Brand::logoPath() !== null;
 ?>
 <?php if (!empty($error)): ?>
-  <div class="reveal mb-6 flex gap-3 rounded-2xl bg-rose-50 p-4 text-sm text-rose-800 ring-1 ring-rose-200" role="alert"><i class="bx bx-error-circle text-xl"></i><p><?= e($error) ?></p></div>
+  <div class="reveal mb-6 flex gap-3 rounded-xl bg-rose-50 p-4 text-sm text-rose-800 ring-1 ring-rose-200" role="alert"><i class="bx bx-error-circle text-xl"></i><p><?= e($error) ?></p></div>
 <?php endif; ?>
-<form method="post" action="<?= e(url($isNew ? 'admin/doc-templates' : 'admin/doc-templates/' . $tpl['id'])) ?>" id="tpl-form" class="grid gap-6 xl:grid-cols-5" data-preview="<?= e(url('admin/doc-templates/preview')) ?>" data-brand="<?= e($brand) ?>">
+<form method="post" action="<?= e(url($isNew ? 'admin/doc-templates' : 'admin/doc-templates/' . $tpl['id'])) ?>" id="tpl-form"<?= !$isNew ? ' data-version-url="' . e(url('admin/version/doc_template/' . (int) $tpl['id'])) . '" data-version="' . e((string) ($tpl['updated_at'] ?? '')) . '"' : '' ?> class="grid gap-6 xl:grid-cols-5" data-preview="<?= e(url('admin/doc-templates/preview')) ?>" data-brand="<?= e($brand) ?>">
   <?= csrf_field() ?>
+  <?php if (!$isNew): ?><input type="hidden" name="_v" value="<?= e((string) ($tpl['updated_at'] ?? '')) ?>"><?php endif; ?>
   <div class="min-w-0 space-y-6 xl:col-span-2">
     <section class="reveal card">
       <div class="card-header"><h2 class="card-title"><i class="bx bx-label"></i>Allgemein</h2></div>
@@ -30,7 +31,7 @@ $hasLogo = Brand::logoPath() !== null;
       <div class="grid gap-4 p-5 sm:grid-cols-2 sm:p-6">
         <div class="sm:col-span-2"><label class="label" for="accent">Akzentfarbe</label>
           <div class="flex flex-wrap items-center gap-2">
-            <input type="color" id="accent-picker" class="h-[42px] w-14 cursor-pointer rounded-xl border-0 bg-white p-1 ring-1 ring-slate-200" value="<?= e($cfg['accent'] !== '' ? $cfg['accent'] : $brand) ?>" aria-label="Farbe wählen">
+            <input type="color" id="accent-picker" class="h-[42px] w-14 cursor-pointer rounded-xl border-0 bg-surface p-1 ring-1 ring-slate-200" value="<?= e($cfg['accent'] !== '' ? $cfg['accent'] : $brand) ?>" aria-label="Farbe wählen">
             <input class="input w-32 font-mono" id="accent" name="accent" value="<?= e($cfg['accent']) ?>" placeholder="<?= e($brand) ?>" pattern="#[0-9a-fA-F]{6}" maxlength="7">
             <button type="button" class="btn btn-ghost btn-sm" data-accent-reset>Markenfarbe verwenden</button>
           </div><p class="hint">Linie, Dokumenttyp, Summenfeld. Leer = Markenfarbe aus den Einstellungen.</p></div>
@@ -56,6 +57,17 @@ $hasLogo = Brand::logoPath() !== null;
       <div class="grid gap-4 p-5 sm:grid-cols-2 sm:p-6">
         <div><label class="label" for="table_style">Tabellenstil</label><select class="input" id="table_style" name="table_style"><?php foreach (DocTemplate::TABLE_STYLES as $k => $l): ?><option value="<?= $k ?>"<?= $sel($cfg['table_style'], $k) ?>><?= e($l) ?></option><?php endforeach; ?></select></div>
         <div><label class="label" for="total_style">Gesamtbetrag</label><select class="input" id="total_style" name="total_style"><option value="tint"<?= $sel($cfg['total_style'], 'tint') ?>>Helles Feld</option><option value="solid"<?= $sel($cfg['total_style'], 'solid') ?>>Farbiges Feld (weisse Schrift)</option></select></div>
+      </div>
+    </section>
+
+    <section class="reveal card">
+      <div class="card-header"><h2 class="card-title"><i class="bx bx-customize"></i>Inhalte &amp; Beschriftung</h2></div>
+      <div class="grid gap-4 p-5 sm:grid-cols-2 sm:p-6">
+        <div class="sm:col-span-2"><label class="label" for="doc_label">Dokumentbezeichnung <span class="font-normal text-slate-400">(optional)</span></label><input class="input" id="doc_label" name="doc_label" value="<?= e($cfg['doc_label']) ?>" maxlength="30" placeholder="z. B. Kostenvoranschlag, Honorarnote"><p class="hint">Ersetzt das Wort über der Nummer (Standard: Offerte bzw. Rechnung).</p></div>
+        <?php foreach (['show_pos' => 'Positionsnummern', 'show_images' => 'Positionsbilder', 'show_desc' => 'Beschreibungen der Positionen', 'show_customer_no' => 'Kundennummer', 'show_uid' => 'UID-Zeile am Ende'] as $k => $l): ?>
+          <label class="flex cursor-pointer items-center gap-2 text-sm text-slate-700"><input type="checkbox" class="checkbox" name="<?= $k ?>" value="1"<?= $chk($cfg[$k]) ?>><?= e($l) ?></label>
+        <?php endforeach; ?>
+        <div class="sm:col-span-2"><label class="label" for="signoff">Grussformel <span class="font-normal text-slate-400">(optional)</span></label><textarea class="input" id="signoff" name="signoff" rows="2" maxlength="300" placeholder="Freundliche Grüsse&#10;{firma}"><?= e($cfg['signoff']) ?></textarea><p class="hint">Steht nach dem Schlusstext. Platzhalter: <code>{firma}</code></p></div>
       </div>
     </section>
 

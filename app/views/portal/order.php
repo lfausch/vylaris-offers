@@ -15,7 +15,7 @@
 <div class="mt-6 grid gap-6 lg:grid-cols-3">
   <div class="space-y-6 lg:col-span-2">
     <?php if ($order['customer_message']): ?>
-      <div class="reveal flex gap-3 rounded-2xl bg-brand-50 p-5 text-sm leading-relaxed text-brand-900 ring-1 ring-brand-100"><i class="bx bx-message-rounded-detail text-xl text-brand-600"></i><p class="whitespace-pre-line"><?= e($order['customer_message']) ?></p></div>
+      <div class="reveal flex gap-3 rounded-xl bg-brand-50 p-5 text-sm leading-relaxed text-brand-900 ring-1 ring-brand-100"><i class="bx bx-message-rounded-detail text-xl text-brand-600"></i><p class="whitespace-pre-line"><?= e($order['customer_message']) ?></p></div>
     <?php endif; ?>
 
     <?php if ($order['area_type'] === 'physical'): ?>

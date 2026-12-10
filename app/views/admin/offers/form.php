@@ -26,11 +26,13 @@ $editorConfig = [
     'imgUpload'  => url('admin/item-images'),
     'aiEnabled'  => AiService::enabled(),
     'aiImportUrl' => url('admin/ai/import-url'),
+    'aiClipsUrl' => url('admin/ai/clips'),
+    'aiClipsDeleteUrl' => url('admin/ai/clips/delete'),
     'imgBase'    => url('item-img/'),
 ];
 ?>
 <?php if ($errors): ?>
-  <div class="reveal mb-6 flex gap-3 rounded-2xl bg-rose-50 p-4 text-sm text-rose-800 ring-1 ring-rose-200" role="alert">
+  <div class="reveal mb-6 flex gap-3 rounded-xl bg-rose-50 p-4 text-sm text-rose-800 ring-1 ring-rose-200" role="alert">
     <i class="bx bx-error-circle text-xl"></i>
     <div><p class="font-semibold">Die Offerte konnte nicht erstellt werden.</p>
       <ul class="mt-1 list-inside list-disc space-y-0.5"><?php foreach ($errors as $m): ?><li><?= e($m) ?></li><?php endforeach; ?></ul></div>
@@ -42,7 +44,7 @@ $editorConfig = [
   <?php if ($from): ?><input type="hidden" name="parent_id" value="<?= (int) $from['id'] ?>"><?php endif; ?>
   <?php if (!empty($form['inquiry_id']) && ($inqRow = DB::one('SELECT * FROM inquiries WHERE id = ?', [(int) $form['inquiry_id']]))): ?>
     <input type="hidden" name="inquiry_id" value="<?= (int) $inqRow['id'] ?>">
-    <div class="reveal mb-6 rounded-2xl bg-sky-50 p-4 text-sm text-sky-900 ring-1 ring-sky-200"><p class="font-semibold"><i class="bx bx-envelope-open align-middle"></i> Anfrage vom <?= fmt_datetime($inqRow['created_at']) ?></p><?php if ($inqRow['subject']): ?><p class="mt-1 font-medium"><?= e($inqRow['subject']) ?></p><?php endif; ?><p class="mt-1 whitespace-pre-line"><?= e($inqRow['message']) ?></p></div>
+    <div class="reveal mb-6 rounded-xl bg-sky-50 p-4 text-sm text-sky-900 ring-1 ring-sky-200"><p class="font-semibold"><i class="bx bx-envelope-open align-middle"></i> Anfrage vom <?= fmt_datetime($inqRow['created_at']) ?></p><?php if ($inqRow['subject']): ?><p class="mt-1 font-medium"><?= e($inqRow['subject']) ?></p><?php endif; ?><p class="mt-1 whitespace-pre-line"><?= e($inqRow['message']) ?></p></div>
   <?php endif; ?>
 
   <div class="min-w-0 space-y-6 xl:col-span-2">
@@ -90,7 +92,7 @@ $editorConfig = [
       <div class="card-header">
         <h2 class="card-title"><i class="bx bx-list-ul"></i>Positionen <span class="badge badge-slate" data-item-count>0</span></h2>
         <div class="flex gap-2">
-          <?php if (AiService::enabled()): ?><button type="button" class="btn btn-secondary btn-sm" data-modal-open="modal-link"><i class="bx bx-bot"></i>Aus Link</button><?php endif; ?>
+          <?php if (AiService::enabled()): ?><button type="button" class="btn btn-secondary btn-sm" data-modal-open="modal-link"><i class="bx bx-bot"></i>Aus Link</button><button type="button" class="btn btn-secondary btn-sm" data-modal-open="modal-clips"><i class="bx bx-bookmark"></i>Aus Zwischenablage</button><?php endif; ?>
           <button type="button" class="btn btn-secondary btn-sm" data-modal-open="modal-templates"><i class="bx bx-bookmarks"></i>Aus Vorlage</button>
         </div>
       </div>
@@ -303,6 +305,19 @@ $editorConfig = [
       <button type="button" class="btn btn-ghost" data-modal-close>Abbrechen</button>
       <button type="button" class="btn btn-primary" data-link-go><i class="bx bx-bot"></i>Position erstellen</button>
     </div>
+  </div>
+</div>
+<?php endif; ?>
+<?php if (AiService::enabled()): ?>
+<div class="modal" id="modal-clips" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="clips-title">
+  <div class="modal-backdrop" data-modal-close></div>
+  <div class="modal-panel max-w-lg">
+    <div class="flex items-center justify-between gap-4 border-b border-slate-100 p-5 sm:px-6">
+      <h3 id="clips-title" class="text-base font-semibold text-slate-900">Aus Zwischenablage einfügen</h3>
+      <button type="button" class="btn btn-ghost btn-icon" data-modal-close aria-label="Schliessen"><i class="bx bx-x text-2xl"></i></button>
+    </div>
+    <div class="divide-y divide-slate-100" data-clips-list></div>
+    <p class="rounded-b-xl bg-slate-50 px-6 py-3 text-xs text-slate-500">Seiten, die Sie mit dem Lesezeichen gesendet haben (7 Tage). Eintrag wählen, Preis und Text prüfen.</p>
   </div>
 </div>
 <?php endif; ?>

@@ -104,6 +104,15 @@ final class Notifier
         return $ok;
     }
 
+    /** Nachfass-Mail zu einer Offerte (Text frei bearbeitbar, Anrede und Link werden ergänzt). */
+    public static function offerFollowUp(array $offer, string $subject, string $text): bool
+    {
+        $c = $offer['customer'];
+        $paras = array_filter(array_map('trim', preg_split("/\n{2,}/", str_replace("\r", '', $text)) ?: []));
+        $body = '<p>' . self::greeting($c) . ',</p>' . implode('', array_map(static fn($p) => '<p>' . nl2br(e($p)) . '</p>', $paras));
+        return self::send($c['email'] ?? '', $subject, 'Kurze Rückfrage', $body, OfferService::url($offer), 'Offerte ansehen', 'offer_followup', Settings::companyEmail() ?: null);
+    }
+
     /** Einmalcode für die strikte Unterschrift – geht nur an die in der Offerte hinterlegte Person. */
     public static function signatureCode(array $offer, string $code): bool
     {

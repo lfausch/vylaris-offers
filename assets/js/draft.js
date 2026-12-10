@@ -24,14 +24,38 @@
     const snapshot = () => tracked().map((el) => ({ n: el.name, t: el.type, v: el.value, c: el.checked }));
     const hasContent = (snap) => snap.some((f) => (f.t === 'checkbox' || f.t === 'radio') ? false : (f.v || '').trim() !== '' && f.t !== 'hidden' && f.t !== 'select-one');
 
+    /* Statusanzeige unten rechts: «Ungespeichert» / «Entwurf gesichert · vor 5 s» */
+    const chip = document.createElement('div');
+    chip.className = 'save-status';
+    chip.setAttribute('role', 'status');
+    chip.hidden = true;
+    document.body.appendChild(chip);
+    let savedAt = 0;
+    const ago = () => {
+      const s = Math.max(0, Math.round((Date.now() - savedAt) / 1000));
+      return s < 5 ? 'gerade eben' : s < 60 ? 'vor ' + s + ' s' : 'vor ' + Math.round(s / 60) + ' Min.';
+    };
+    const paint = () => {
+      if (!dirty) { chip.hidden = true; return; }
+      chip.hidden = false;
+      chip.classList.toggle('is-saved', savedAt > 0);
+      chip.innerHTML = savedAt > 0
+        ? '<i class="bx bx-cloud-upload"></i>Entwurf gesichert · ' + ago()
+        : '<i class="bx bx-edit-alt"></i>Ungespeicherte Änderungen';
+    };
+    setInterval(paint, 10000);
+
     const save = () => {
       const snap = snapshot();
-      if (!hasContent(snap)) { store.del(key); return; }
+      if (!hasContent(snap)) { store.del(key); savedAt = 0; paint(); return; }
       store.set(key, { time: Date.now(), submitted: false, fields: snap });
+      savedAt = Date.now();
+      paint();
     };
     const touch = () => {
       if (restoring) return;
       dirty = true;
+      paint();
       clearTimeout(timer);
       timer = setTimeout(save, 700);
     };
@@ -43,6 +67,7 @@
 
     form.addEventListener('submit', () => {
       submitting = true;
+      chip.hidden = true;
       clearTimeout(timer);
       const d = store.get(key);
       if (d) { d.submitted = true; store.set(key, d); }
@@ -85,7 +110,7 @@
 
     const when = new Date(d.time).toLocaleString('de-CH', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
     const bar = document.createElement('div');
-    bar.className = 'col-span-full flex flex-wrap items-center gap-3 rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-900 ring-1 ring-amber-200/80';
+    bar.className = 'col-span-full flex flex-wrap items-center gap-3 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900 ring-1 ring-amber-200/80';
     bar.setAttribute('role', 'status');
     bar.innerHTML = `<i class="bx bx-edit-alt text-xl text-amber-600"></i><span class="min-w-0 flex-1">Es gibt einen nicht gespeicherten Entwurf vom <strong>${when}</strong>.</span>
       <button type="button" class="btn btn-secondary btn-sm" data-d-restore>Wiederherstellen</button>

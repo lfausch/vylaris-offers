@@ -6,7 +6,7 @@ $hasPasskey = !empty($hasPasskey);
 ?>
 <div class="reveal mx-auto max-w-md pt-6">
   <div class="card p-8">
-    <span class="mx-auto grid size-16 place-items-center rounded-2xl bg-brand-50 text-4xl text-brand-600"><i class="bx <?= $hasPasskey ? 'bx-fingerprint' : 'bx-shield-quarter' ?>"></i></span>
+    <span class="mx-auto grid size-16 place-items-center rounded-xl bg-brand-50 text-4xl text-brand-600"><i class="bx <?= $hasPasskey ? 'bx-fingerprint' : 'bx-shield-quarter' ?>"></i></span>
     <h1 class="mt-5 text-center text-xl font-bold text-slate-900">Zweiter Faktor</h1>
     <p class="mt-2 text-center text-sm leading-relaxed text-slate-600">
       <?php if ($hasPasskey): ?>Bestätigen Sie die Anmeldung für <strong><?= e($email) ?></strong> mit Ihrem Passkey<?= $hasTotp ? ' oder dem Code aus Ihrer Authenticator-App' : '' ?>.

@@ -19,7 +19,7 @@ include APP_DIR . '/views/partials/page-header.php';
         <td class="whitespace-nowrap text-right font-medium tabular"><?= money($t['unit_price']) ?> <span class="text-xs font-normal text-slate-400">/ <?= e($t['unit']) ?></span></td>
         <td><div class="flex justify-end gap-1">
           <button type="button" class="btn btn-ghost btn-icon" data-modal-open="modal-tpl" data-modal-title="Vorlage bearbeiten" data-fill="<?= json_attr(['id' => $t['id'], 'title' => $t['title'], 'description' => $t['description'], 'unit' => $t['unit'], 'unit_price' => number_format((float) $t['unit_price'], 2, '.', ''), 'product_area_id' => $t['product_area_id'], 'tax_template_id' => $t['tax_template_id'], 'image' => $t['image'], 'active' => $t['active']]) ?>" data-tip="Bearbeiten" aria-label="Bearbeiten"><i class="bx bx-edit text-lg"></i></button>
-          <form method="post" action="<?= e(url('admin/templates/' . $t['id'] . '/delete')) ?>" data-confirm="Vorlage „<?= e($t['title']) ?>“ löschen? Bestehende Offerten bleiben unverändert." data-confirm-label="Löschen"><?= csrf_field() ?><button class="btn btn-ghost btn-icon text-slate-400 hover:text-rose-600" data-tip="Löschen" aria-label="Löschen"><i class="bx bx-trash text-lg"></i></button></form>
+          <form method="post" action="<?= e(url('admin/templates/' . $t['id'] . '/delete')) ?>" data-undo="Vorlage „<?= e($t['title']) ?>“ löschen? Bestehende Offerten bleiben unverändert."><?= csrf_field() ?><button class="btn btn-ghost btn-icon text-slate-400 hover:text-rose-600" data-tip="Löschen" aria-label="Löschen"><i class="bx bx-trash text-lg"></i></button></form>
         </div></td>
       </tr>
     <?php endforeach; ?>

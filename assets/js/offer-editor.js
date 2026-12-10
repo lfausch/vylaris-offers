@@ -58,7 +58,7 @@
       <input type="hidden" name="items[${id}][image]" value="${esc(name || '')}">
       <input type="file" class="hidden" accept="image/png,image/jpeg,image/webp,image/gif" data-img-file>
       <button type="button" class="grid size-11 place-items-center overflow-hidden rounded-xl bg-slate-50 ring-1 ring-slate-200 transition hover:ring-brand-400" data-img-pick data-tip="${name ? 'Bild ändern' : 'Bild hinzufügen'}" aria-label="Positionsbild">${imgInner(name)}</button>
-      <button type="button" class="absolute -right-1.5 -top-1.5 grid size-5 place-items-center rounded-full bg-white text-slate-500 shadow ring-1 ring-slate-200 hover:text-rose-600 ${name ? '' : 'hidden'}" data-img-clear aria-label="Bild entfernen"><i class="bx bx-x text-sm"></i></button>
+      <button type="button" class="absolute -right-1.5 -top-1.5 grid size-5 place-items-center rounded-full bg-surface text-slate-500 shadow ring-1 ring-slate-200 hover:text-rose-600 ${name ? '' : 'hidden'}" data-img-clear aria-label="Bild entfernen"><i class="bx bx-x text-sm"></i></button>
     </div>`;
   const setImg = (wrap, name) => {
     $('input[type=hidden]', wrap).value = name || '';
@@ -170,16 +170,7 @@
 
   /* ------------------------------------------------ KI: Position aus Link */
   const linkModal = document.getElementById('modal-link');
-  const importFromLink = async (url, opts = {}) => {
-    const pasted = opts.text || '';
-    const body = new FormData();
-    body.append('_csrf', document.querySelector('meta[name="csrf-token"]').content);
-    body.append('url', url);
-    if (pasted) body.append('text', pasted);
-    const res = await fetch(cfg.aiImportUrl, { method: 'POST', body, headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' });
-    const json = await res.json().catch(() => ({ ok: false, error: 'Unerwartete Antwort des Servers.' }));
-    if (!json.ok) { const er = new Error(json.error || 'Der Import ist fehlgeschlagen.'); er.blocked = !!json.blocked; throw er; }
-    const it = json.item;
+  const applyImported = (it, opts = {}) => {
     const data = { title: it.title, description: it.description, quantity: '1', unit: it.unit, unit_price: it.unit_price, image: it.image || '', tax: 'default' };
     let row = opts.row;
     if (row) {
@@ -198,6 +189,17 @@
     window.toast(`„${it.title}“ übernommen.`, 'success');
     (it.warnings || []).slice(0, 2).forEach((w) => window.toast(w, 'info'));
     return row;
+  };
+  const importFromLink = async (url, opts = {}) => {
+    const pasted = opts.text || '';
+    const body = new FormData();
+    body.append('_csrf', document.querySelector('meta[name="csrf-token"]').content);
+    body.append('url', url);
+    if (pasted) body.append('text', pasted);
+    const res = await fetch(cfg.aiImportUrl, { method: 'POST', body, headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' });
+    const json = await res.json().catch(() => ({ ok: false, error: 'Unerwartete Antwort des Servers.' }));
+    if (!json.ok) { const er = new Error(json.error || 'Der Import ist fehlgeschlagen.'); er.blocked = !!json.blocked; throw er; }
+    return applyImported(json.item, opts);
   };
   if (linkModal) {
     const paste = $('[data-link-paste]', linkModal), pasteText = $('[data-link-text]', linkModal);
@@ -227,6 +229,43 @@
       try { await importFromLink(v, { row }); } catch (er) { e.target.value = v; window.toast(er.message, 'error'); }
       e.target.disabled = false;
     });
+  }
+
+  /* ------------------------------------------------ KI: Zwischenablage (Lesezeichen) */
+  const clipsModal = document.getElementById('modal-clips');
+  if (clipsModal && cfg.aiClipsUrl) {
+    const box = $('[data-clips-list]', clipsModal);
+    const csrf = () => document.querySelector('meta[name="csrf-token"]').content;
+    const load = async () => {
+      box.innerHTML = '<p class="p-5 text-sm text-slate-500">Wird geladen …</p>';
+      try {
+        const res = await fetch(cfg.aiClipsUrl, { credentials: 'same-origin', headers: { Accept: 'application/json' } });
+        const json = await res.json();
+        box.replaceChildren();
+        if (!json.clips || !json.clips.length) { box.innerHTML = '<p class="p-5 text-sm text-slate-500">Die Zwischenablage ist leer. Senden Sie eine Produktseite mit dem Lesezeichen (Verwaltung › KI-Assistent).</p>'; return; }
+        json.clips.forEach((c) => {
+          const it = c.item;
+          const row = document.createElement('div');
+          row.className = 'flex items-center gap-3 px-5 py-3 sm:px-6';
+          const img = document.createElement('div');
+          img.className = 'grid size-12 shrink-0 place-items-center overflow-hidden rounded-lg bg-slate-100 text-slate-400';
+          if (it.image_url) { const i = document.createElement('img'); i.src = it.image_url; i.alt = ''; i.className = 'size-full object-contain'; img.appendChild(i); } else { img.innerHTML = '<i class="bx bx-image text-xl"></i>'; }
+          const txt = document.createElement('div');
+          txt.className = 'min-w-0 flex-1';
+          const t = document.createElement('p'); t.className = 'truncate text-sm font-medium text-slate-900'; t.textContent = it.title;
+          const p = document.createElement('p'); p.className = 'truncate text-xs text-slate-500'; p.textContent = (it.unit_price ? it.unit_price + ' / ' + it.unit + ' · ' : '') + (it.source || '').replace(/^https?:\/\//, '');
+          txt.append(t, p);
+          const add = document.createElement('button'); add.type = 'button'; add.className = 'btn btn-primary btn-sm'; add.innerHTML = '<i class="bx bx-plus"></i>Einfügen';
+          add.addEventListener('click', () => { applyImported(it); window.appModal.close(clipsModal); });
+          const del = document.createElement('button'); del.type = 'button'; del.className = 'btn btn-ghost btn-sm btn-icon'; del.setAttribute('aria-label', 'Entfernen'); del.innerHTML = '<i class="bx bx-trash"></i>';
+          del.addEventListener('click', async () => { del.disabled = true; await fetch(cfg.aiClipsDeleteUrl, { method: 'POST', body: new URLSearchParams({ id: c.id, _csrf: csrf() }), credentials: 'same-origin' }); row.remove(); });
+          row.append(img, txt, add, del);
+          box.appendChild(row);
+        });
+      } catch (e) { box.innerHTML = '<p class="p-5 text-sm text-rose-600">Die Zwischenablage konnte nicht geladen werden.</p>'; }
+    };
+    document.querySelectorAll('[data-modal-open="modal-clips"]').forEach((b) => b.addEventListener('click', load));
+    if (new URLSearchParams(location.search).get('clips') === '1') setTimeout(() => { window.appModal.open(clipsModal); load(); }, 300);
   }
 
   /* ------------------------------------------------ Berechnung */
@@ -463,7 +502,7 @@
 
   /* ------------------------------------------------ Leistungskatalog-Suche direkt im Titelfeld */
   const sug = document.createElement('ul');
-  sug.className = 'absolute inset-x-0 top-full z-30 mt-1 hidden max-h-64 overflow-y-auto rounded-xl bg-white py-1 shadow-lg ring-1 ring-slate-200';
+  sug.className = 'absolute inset-x-0 top-full z-30 mt-1 hidden max-h-64 overflow-y-auto rounded-xl bg-surface py-1 shadow-lg ring-1 ring-slate-200';
   sug.setAttribute('role', 'listbox');
   let sugInput = null; let sugMatches = []; let sugIdx = -1;
   const closeSug = () => { sug.classList.add('hidden'); sugInput = null; sugMatches = []; sugIdx = -1; };

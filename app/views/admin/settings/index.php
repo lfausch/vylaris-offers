@@ -38,6 +38,8 @@ $v = static fn(string $k) => e($s[$k] ?? '');
     <label class="flex cursor-pointer items-start gap-3 rounded-xl bg-slate-50 p-4 ring-1 ring-slate-200/70 sm:col-span-6"><input type="checkbox" class="checkbox mt-0.5" name="show_contact_person" value="1" <?= ($s['show_contact_person'] ?? '1') === '1' ? 'checked' : '' ?>><span><span class="block text-sm font-medium text-slate-900">Ansprechperson für Kunden anzeigen</span><span class="block text-xs text-slate-500">Der Name der Person, die die Offerte ausgestellt hat (bzw. den Auftrag betreut), erscheint auf Offerte, PDF und im Kundenportal. Die E-Mail-Adresse wird nicht angezeigt.</span></span></label>
     <label class="flex cursor-pointer items-start gap-3 rounded-xl bg-slate-50 p-4 ring-1 ring-slate-200/70 sm:col-span-6"><input type="checkbox" class="checkbox mt-0.5" name="round_005" value="1" <?= ($s['round_005'] ?? '') === '1' ? 'checked' : '' ?>><span><span class="block text-sm font-medium text-slate-900">Gesamtbetrag auf 5 Rappen runden</span><span class="block text-xs text-slate-500">Nur bei Währung CHF. Die Rundungsdifferenz wird separat ausgewiesen.</span></span></label>
     <div class="sm:col-span-6"><label class="label">Standard-Einleitung</label><textarea class="input" name="offer_intro" rows="3"><?= $v('offer_intro') ?></textarea></div>
+    <div class="sm:col-span-2"><label class="label">Nachfassen nach (Tagen)</label><input class="input" type="number" min="0" max="90" name="followup_days" value="<?= $v('followup_days') ?>"><p class="hint">Offene Offerten ohne Antwort erscheinen nach so vielen Tagen unter «Nachfassen». 0 = aus.</p></div>
+    <div class="sm:col-span-6"><label class="label">Vorlage für Nachfass-Mails</label><textarea class="input" name="followup_text" rows="5"><?= $v('followup_text') ?></textarea><p class="hint">Platzhalter: <code>{nummer}</code> <code>{titel}</code> <code>{firma}</code> <code>{gueltig}</code> (Gültigkeitssatz). Die Anrede und der Link zur Offerte werden automatisch ergänzt; vor dem Senden lässt sich der Text anpassen.</p></div>
     <div class="sm:col-span-6"><label class="label">Standard-Schlusstext / Konditionen</label><textarea class="input" name="offer_footer" rows="3"><?= $v('offer_footer') ?></textarea></div>
   <?php elseif ($tab === 'invoices'): ?>
     <div class="sm:col-span-3"><label class="label">Präfix Rechnungsnummer</label><input class="input" name="invoice_prefix" value="<?= $v('invoice_prefix') ?>" maxlength="8"><p class="hint">Ergibt z. B. <?= $v('invoice_prefix') ?>-<?= date('Y') ?>-0001. Lückenlos pro Jahr.</p></div>
@@ -57,7 +59,7 @@ $v = static fn(string $k) => e($s[$k] ?? '');
         $isTest = PaymentService::isTestKey($pk);
         $hasKey = !empty($s[$keyField . '_set']);
     ?>
-    <div class="sm:col-span-6 rounded-2xl p-4 ring-1 ring-slate-200">
+    <div class="sm:col-span-6 rounded-xl p-4 ring-1 ring-slate-200">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <label class="flex cursor-pointer items-center gap-3"><input type="checkbox" class="checkbox" name="pay_<?= $pk ?>_enabled" value="1" <?= ($s['pay_' . $pk . '_enabled'] ?? '0') === '1' ? 'checked' : '' ?>><span class="text-sm font-semibold text-slate-900"><i class="bx <?= $pic ?> align-middle text-slate-400"></i> <?= $pn ?> aktivieren</span></label>
         <?php if ($hasKey): ?><span class="badge<?= $isTest ? '' : ' badge-brand' ?>"><?= $isTest ? 'Testmodus' : 'Live-Modus' ?></span><?php endif; ?>

@@ -37,7 +37,7 @@ include APP_DIR . '/views/partials/page-header.php';
           <button type="button" class="tab" data-device="390px" aria-label="Smartphone"><i class="bx bx-mobile-alt"></i></button>
         </div>
       </div>
-      <div class="bg-slate-100 p-3"><iframe id="wb-preview" src="<?= e(url('admin/website/preview')) ?>" title="Vorschau" class="mx-auto block h-[70vh] min-h-[480px] w-full rounded-lg bg-white shadow-sm ring-1 ring-slate-200 transition-[width] duration-300"></iframe></div>
+      <div class="bg-slate-100 p-3"><iframe id="wb-preview" src="<?= e(url('admin/website/preview')) ?>" title="Vorschau" class="mx-auto block h-[70vh] min-h-[480px] w-full rounded-lg bg-surface shadow-sm ring-1 ring-slate-200 transition-[width] duration-300"></iframe></div>
     </div>
   </section>
 </div>

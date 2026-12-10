@@ -18,7 +18,7 @@ include APP_DIR . '/views/partials/page-header.php';
           </div>
           <div class="space-y-1 text-right">
             <?php if ($c['logo'] && $c['logo_pos'] === 'right'): ?><div class="ml-auto h-3 w-8 rounded-sm" style="background:<?= e($acc) ?>"></div><?php endif; ?>
-            <div class="ml-auto h-1 w-6 rounded" style="background:<?= e($acc) ?>"></div><div class="ml-auto h-2 w-12 rounded bg-slate-800"></div>
+            <div class="ml-auto h-1 w-6 rounded" style="background:<?= e($acc) ?>"></div><div class="ml-auto h-2 w-12 rounded bg-[#1e293b]"></div>
           </div>
         </div>
         <div class="mt-2 h-px w-full" style="background:<?= e($acc) ?>"></div>
@@ -53,7 +53,7 @@ include APP_DIR . '/views/partials/page-header.php';
               if ($t[$col] || !in_array($t['doc_type'], ['all', $k], true)) continue; ?>
               <form method="post" action="<?= e(url('admin/doc-templates/' . $t['id'] . '/default/' . $k)) ?>"><?= csrf_field() ?><button class="dropdown-item" role="menuitem"><i class="bx bx-star"></i>Standard für <?= $lbl ?></button></form>
             <?php endforeach; ?>
-            <form method="post" action="<?= e(url('admin/doc-templates/' . $t['id'] . '/delete')) ?>" data-confirm="Vorlage „<?= e($t['name']) ?>“ löschen? Dokumente damit verwenden danach die Standardvorlage." data-confirm-label="Löschen"><?= csrf_field() ?><button class="dropdown-item text-rose-600" role="menuitem"><i class="bx bx-trash !text-rose-500"></i>Löschen</button></form>
+            <form method="post" action="<?= e(url('admin/doc-templates/' . $t['id'] . '/delete')) ?>" data-undo="Vorlage „<?= e($t['name']) ?>“ löschen? Dokumente damit verwenden danach die Standardvorlage."><?= csrf_field() ?><button class="dropdown-item text-rose-600" role="menuitem"><i class="bx bx-trash !text-rose-500"></i>Löschen</button></form>
           </div>
         </div>
       </div>

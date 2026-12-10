@@ -35,6 +35,8 @@ final class Settings
         'offer_validity_days' => '30',
         'offer_intro' => "Vielen Dank für Ihre Anfrage. Gerne unterbreiten wir Ihnen folgendes Angebot:",
         'offer_footer' => "Wir freuen uns auf Ihren Auftrag. Bei Fragen stehen wir Ihnen jederzeit gerne zur Verfügung.",
+        'followup_days' => '5',
+        'followup_text' => "ich wollte kurz nachfragen, ob Sie unsere Offerte {nummer} – «{titel}» in Ruhe ansehen konnten.\n\nGerne beantworten wir offene Fragen oder passen das Angebot an Ihre Wünsche an. {gueltig}\n\nÜber den Link unten können Sie die Offerte direkt online annehmen.",
         'invoice_prefix' => 'RE',
         'invoice_payment_days' => '30',
         'invoice_intro' => "Vielen Dank für Ihren Auftrag. Wir erlauben uns, Ihnen folgende Leistungen in Rechnung zu stellen:",

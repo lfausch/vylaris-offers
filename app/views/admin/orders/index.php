@@ -48,7 +48,20 @@ $filters['fulfilled'] = 'Geliefert';
               <span class="badge <?= $o['download_url'] || $o['access_info'] ? 'badge-emerald' : 'badge-slate' ?>"><i class="bx bx-cloud"></i><?= $o['download_url'] || $o['access_info'] ? 'bereit' : 'ausstehend' ?></span>
             <?php endif; ?>
           </td>
-          <td><?= Status::badge('order', $o['status'], $o['area_type']) ?></td>
+          <td>
+            <div class="relative inline-block" data-dropdown>
+              <button type="button" class="group inline-flex items-center gap-1 rounded-full focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25" data-dropdown-toggle aria-haspopup="true" aria-expanded="false" aria-label="Status ändern" data-tip="Status ändern"><?= Status::badge('order', $o['status'], $o['area_type']) ?><i class="bx bx-chevron-down -ml-0.5 text-sm text-slate-400 group-hover:text-slate-600"></i></button>
+              <div class="dropdown-menu left-0 w-52" role="menu">
+                <p class="px-2.5 pb-1 pt-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Status ändern</p>
+                <?php foreach (Status::ORDER as $sk => $sv): ?>
+                  <form method="post" action="<?= e(url('admin/orders/' . $o['id'] . '/status')) ?>" data-no-loading><?= csrf_field() ?>
+                    <input type="hidden" name="status" value="<?= e($sk) ?>"><input type="hidden" name="inline" value="1">
+                    <button class="dropdown-item" role="menuitem"<?= $o['status'] === $sk ? ' aria-current="true"' : '' ?>><i class="bx <?= e($sv[2]) ?>"></i><span class="flex-1"><?= e(Status::label('order', $sk, $o['area_type'])) ?></span><?php if ($o['status'] === $sk): ?><i class="bx bx-check !text-brand-600"></i><?php endif; ?></button>
+                  </form>
+                <?php endforeach; ?>
+              </div>
+            </div>
+          </td>
           <td class="text-right font-semibold text-slate-900 tabular"><?= money($o['total'], $o['currency']) ?></td>
         </tr>
       <?php endforeach; ?>

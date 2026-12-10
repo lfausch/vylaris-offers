@@ -1,7 +1,8 @@
 <?php
 $title = 'Kunden';
 $subtitle = count($customers) . ' Kunden' . ($q !== '' ? ' gefunden' : '');
-$actions = ListExportController::button('customers', '', $q) . '<a href="' . e(url('admin/customers/new')) . '" class="btn btn-primary"><i class="bx bx-user-plus"></i>Neuer Kunde</a>';
+$dupN = count(CustomerDuplicates::groups());
+$actions = ($dupN ? '<a href="' . e(url('admin/customers/duplicates')) . '" class="btn btn-secondary"><i class="bx bx-merge"></i>Duplikate (' . $dupN . ')</a>' : '') . ListExportController::button('customers', '', $q) . '<a href="' . e(url('admin/customers/new')) . '" class="btn btn-primary"><i class="bx bx-user-plus"></i>Neuer Kunde</a>';
 include APP_DIR . '/views/partials/page-header.php';
 ?>
 <div class="reveal card overflow-hidden">

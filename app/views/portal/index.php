@@ -103,7 +103,7 @@ $unpaid = array_filter($invoices, static fn($i) => $i['status'] === 'sent');
     </ul>
   <?php endif; ?>
 <?php endif; ?>
-  <section class="mt-10 rounded-2xl bg-slate-50 p-5 text-sm text-slate-600 ring-1 ring-slate-200/70">
+  <section class="mt-10 rounded-xl bg-slate-50 p-5 text-sm text-slate-600 ring-1 ring-slate-200/70">
     <h2 class="font-semibold text-slate-900"><i class="bx bx-shield-alt-2 align-middle text-slate-400"></i> Ihre Daten</h2>
     <p class="mt-1">Sie können die zu Ihrer Person gespeicherten Daten jederzeit herunterladen (JSON). Für Berichtigung oder Löschung wenden Sie sich bitte an uns – siehe <a class="link" href="<?= e(url('datenschutz')) ?>">Datenschutzerklärung</a>.</p>
     <form method="post" action="<?= e(url('portal/export')) ?>" class="mt-3"><?= csrf_field() ?><button class="btn btn-secondary btn-sm"><i class="bx bx-download"></i>Meine Daten herunterladen</button></form>

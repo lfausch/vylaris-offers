@@ -165,7 +165,7 @@ final class InvoiceController
         } catch (ValidationException $e) {
             flash('error', $e->getMessage());
         }
-        redirect('admin/invoices/' . $inv['id']);
+        !empty($_POST['inline']) ? back('admin/invoices') : redirect('admin/invoices/' . $inv['id']);
     }
 
     public function discount(string $id): void

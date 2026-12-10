@@ -6,7 +6,7 @@ final class SettingsController
     private const KEYS = [
         'company_name', 'company_street', 'company_zip', 'company_city', 'company_email',
         'company_phone', 'company_website', 'company_vat_id', 'company_logo_url', 'brand_color',
-        'currency', 'mwst_method', 'mwst_saldo_rate', 'mwst_period', 'offer_prefix', 'order_prefix', 'offer_validity_days', 'offer_intro', 'offer_footer',
+        'currency', 'mwst_method', 'mwst_saldo_rate', 'mwst_period', 'offer_prefix', 'order_prefix', 'offer_validity_days', 'offer_intro', 'offer_footer', 'followup_days', 'followup_text',
         'invoice_prefix', 'invoice_payment_days', 'invoice_intro', 'invoice_footer', 'invoice_payment_info', 'invoice_iban', 'notify_email', 'mail_transport', 'smtp_host', 'smtp_port', 'smtp_encryption', 'smtp_user', 'mail_from_email', 'mail_from_name',
         'audit_retention_days', 'ip_retention_days', 'mail_log_retention_days', 'retention_years', 'privacy_contact', 'privacy_text',
     ];
@@ -122,6 +122,9 @@ final class SettingsController
         }
         if (isset($values['offer_validity_days'])) {
             $values['offer_validity_days'] = (string) max(0, min(365, (int) $values['offer_validity_days']));
+        }
+        if (isset($values['followup_days'])) {
+            $values['followup_days'] = (string) max(0, min(90, (int) $values['followup_days']));
         }
         if (isset($values['invoice_iban'])) {
             $values['invoice_iban'] = strtoupper(preg_replace('/\s+/', '', $values['invoice_iban']) ?? '');

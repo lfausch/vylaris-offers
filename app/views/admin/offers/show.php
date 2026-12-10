@@ -23,6 +23,7 @@ include APP_DIR . '/views/partials/page-header.php';
         <form method="post" action="<?= e(url('admin/offers/' . $offer['id'] . '/send')) ?>" class="mt-3" data-confirm="Offerte per E-Mail an <?= e($offer['customer']['email'] ?? '') ?> senden?" data-confirm-label="Senden" data-confirm-variant="primary"><?= csrf_field() ?>
           <button class="btn btn-primary w-full"><i class="bx bx-send"></i><?= $offer['sent_at'] ? 'Erneut per E-Mail senden' : 'Per E-Mail senden' ?></button>
         </form>
+        <?php if ($offer['sent_at']): ?><a href="<?= e(url('admin/offers/' . $offer['id'] . '/followup')) ?>" class="btn btn-secondary mt-2 w-full"><i class="bx bx-conversation"></i>Nachfassen</a><?php endif; ?>
       <?php endif; ?>
       <dl class="mt-4 divide-y divide-slate-100">
         <div class="dl-row"><dt>Erstellt</dt><dd><?= fmt_datetime($offer['created_at']) ?></dd></div>
@@ -50,7 +51,7 @@ include APP_DIR . '/views/partials/page-header.php';
           <?php if (!empty($offer['signer_verified_at'])): ?><p class="mt-1 text-xs text-emerald-700"><i class="bx bx-check-shield align-middle"></i> E-Mail bestätigt am <?= fmt_datetime($offer['signer_verified_at']) ?> (<?= e($offer['signer_verified_email']) ?>)</p><?php endif; ?>
         <?php endif; ?>
         <?php if (!empty($offer['signature_file'])): ?>
-          <img src="<?= e(url('admin/offers/' . $offer['id'] . '/signature')) ?>" alt="Unterschrift" class="mt-3 w-full rounded-xl bg-white ring-1 ring-slate-200">
+          <img src="<?= e(url('admin/offers/' . $offer['id'] . '/signature')) ?>" alt="Unterschrift" class="mt-3 w-full rounded-xl bg-surface ring-1 ring-slate-200">
           <p class="mt-2 text-xs text-slate-500"><?= e($offer['response_name']) ?> · <?= fmt_datetime($offer['responded_at']) ?> · IP <?= e($offer['response_ip']) ?></p>
         <?php else: ?>
           <p class="mt-2 text-sm text-slate-500"><i class="bx bx-pen align-middle"></i> Unterschrift wird bei der Annahme verlangt<?= SignatureService::mode($offer) === 'strict' ? ' (nur von der genannten Person nach E-Mail-Bestätigung)' : '' ?>.</p>
@@ -83,7 +84,7 @@ include APP_DIR . '/views/partials/page-header.php';
     </section>
 
     <?php if (true): ?>
-      <form method="post" action="<?= e(url('admin/offers/' . $offer['id'] . '/delete')) ?>" data-confirm="Offerte <?= e($offer['number']) ?><?= $order ? ' samt Auftrag ' . e($order['number']) : '' ?> endgültig löschen? Der öffentliche Link funktioniert danach nicht mehr." data-confirm-label="Endgültig löschen"><?= csrf_field() ?>
+      <form method="post" action="<?= e(url('admin/offers/' . $offer['id'] . '/delete')) ?>" data-undo="Offerte <?= e($offer['number']) ?><?= $order ? ' samt Auftrag ' . e($order['number']) : '' ?> endgültig löschen? Der öffentliche Link funktioniert danach nicht mehr."><?= csrf_field() ?>
         <button class="btn btn-ghost btn-sm w-full text-rose-600 hover:bg-rose-50 hover:text-rose-700"><i class="bx bx-trash"></i>Offerte<?= $order ? ' und Auftrag' : '' ?> löschen</button>
       </form>
     <?php endif; ?>

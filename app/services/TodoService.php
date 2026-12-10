@@ -22,8 +22,9 @@ final class TodoService
         $add('bx-timer', 'amber', 'Offerten laufen bald ab', count($soon),
             implode(' · ', array_map(static fn($r) => $r['number'] . ' (' . fmt_date($r['valid_until']) . ')', array_slice($soon, 0, 3))) . (count($soon) > 3 ? ' …' : ''), 'admin/offers?status=open');
 
-        $viewed = (int) DB::val("SELECT COUNT(*) FROM offers WHERE status = 'open' AND viewed_at IS NOT NULL AND viewed_at >= DATE_SUB(NOW(), INTERVAL 30 DAY) AND (valid_until IS NULL OR valid_until >= CURDATE())");
-        $add('bx-show', 'sky', 'Geöffnet, noch ohne Antwort', $viewed, 'Zeit für ein kurzes Nachfassen beim Kunden', 'admin/offers?status=open');
+        $fu = FollowUpService::due();
+        $viewedN = count(array_filter($fu, static fn($r) => $r['viewed_at'] !== null));
+        $add('bx-send', 'sky', 'Offerten nachfassen', count($fu), $viewedN ? $viewedN . ' bereits geöffnet · Mailvorlage bereit' : 'Mailvorlage bereit', 'admin/followups');
 
         $new = (int) DB::val("SELECT COUNT(*) FROM orders WHERE status = 'new'");
         $unassigned = (int) DB::val("SELECT COUNT(*) FROM orders WHERE status = 'new' AND responsible_id IS NULL");

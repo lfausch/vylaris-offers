@@ -70,4 +70,15 @@ final class DashboardController
     {
         return ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'][$m - 1];
     }
+
+    /** Aktuelle Version (updated_at) eines Datensatzes – für den Hinweis «wurde inzwischen geändert». */
+    public function version(string $type, string $id): void
+    {
+        Auth::requireUser();
+        $table = VersionGuard::table($type);
+        if ($table === null) {
+            json_response(['ok' => false], 404);
+        }
+        json_response(['ok' => true, 'v' => (string) DB::val("SELECT COALESCE(updated_at, '') FROM `$table` WHERE id = ?", [(int) $id])]);
+    }
 }

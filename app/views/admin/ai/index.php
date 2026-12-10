@@ -43,6 +43,25 @@ include APP_DIR . '/views/partials/page-header.php';
         </ul>
       </div>
     </section>
+    <?php
+      $clipUrl = url('admin/clip');
+      $clipOrigin = preg_match('#^(https?://[^/]+)#', $clipUrl, $mo) ? $mo[1] : '';
+      $bm = "javascript:(function(){var A=" . json_encode($clipUrl) . ",O=" . json_encode($clipOrigin) . ";var w=window.open(A,'vo_clip','width=520,height=640');if(!w){alert('Pop-up wurde blockiert.');return}function m(e){if(e.source!==w||!e.data||e.data.vo!=='clip-ready')return;window.removeEventListener('message',m);var h=document.documentElement.outerHTML;if(h.length>2500000)h=h.slice(0,2500000);w.postMessage({vo:'clip',url:location.href,html:h},O)}window.addEventListener('message',m)})();";
+    ?>
+    <section class="reveal card">
+      <div class="card-header"><h2 class="card-title"><i class="bx bx-bookmark-plus"></i>Lesezeichen für gesperrte Shops</h2></div>
+      <div class="space-y-3 p-5 text-sm text-slate-600 sm:px-6">
+        <p>Manche Shops (z. B. mit Bot-Schutz) lassen sich nicht automatisch lesen. Mit diesem Lesezeichen senden Sie die <strong>Seite, die Sie selbst im Browser geöffnet haben</strong>, an <?= e(Brand::name()) ?>: Die KI übernimmt Titel, Beschreibung, Preis und Bild in Ihre <strong>Zwischenablage</strong>. Es werden weder Zugangsdaten noch Cookies übertragen.</p>
+        <p class="flex items-center gap-2"><a href="<?= e($bm) ?>" class="btn btn-secondary btn-sm cursor-grab" onclick="return false" draggable="true"><i class="bx bx-bookmark"></i>An <?= e(Brand::name()) ?> senden</a><span class="text-xs text-slate-500">← in die Lesezeichenleiste ziehen</span></p>
+        <button type="button" class="btn btn-ghost btn-sm" data-copy="<?= e($bm) ?>"><i class="bx bx-copy"></i>Code kopieren</button>
+        <ol class="list-decimal space-y-1 pl-5 text-[13px] text-slate-500">
+          <li>Lesezeichen anlegen (ziehen oder Code als Adresse eines neuen Lesezeichens einfügen).</li>
+          <li>Produktseite im Shop öffnen und das Lesezeichen anklicken. Ein kleines Fenster erscheint.</li>
+          <li>Im Offerten-Editor bei den Positionen <strong>«Aus Zwischenablage»</strong> wählen.</li>
+        </ol>
+        <p class="text-xs text-slate-400">Pop-ups müssen für den Shop erlaubt sein. Einige Seiten verbieten Lesezeichen-Code per Sicherheitsrichtlinie; dann bleibt der Weg über «Seitentext einfügen».</p>
+      </div>
+    </section>
     <section class="reveal card">
       <div class="card-header"><h2 class="card-title"><i class="bx bx-history"></i>Letzte Importe</h2></div>
       <?php if ($imports): ?>

@@ -1,6 +1,6 @@
 # VylarisOffers – Offerten- & Auftragsmanagement
 
-**Version 2.3.0** – Neu in 2.3: Befehlspalette mit Suche (Strg+K), Tastaturkürzel, Entwürfe, «Heute zu tun» und CSV-Export der Listen. Neu in 2.2: KI-Assistent (OpenAI-kompatibles Gateway) mit Position aus Link. Neu in 2.1: Bild pro Position (Offerten, Rechnungen, Vorlagen, PDF). Neu in 2.0/1.8: ohne Lizenzprüfung nutzbar (alle Funktionen frei). Neu in 1.7: Dokumentvorlagen (PDF-Layout), PWA, erweitertes Kundenportal. Neu in 1.5.x/1.6: Assistenten (Schritt für Schritt), ausklappbare Seitenleiste, Änderungsprotokoll nach Updates, Single Sign-On (OpenID Connect), Updates aus GitHub-Releases, Schweizer MWST-System, DSGVO/DSG-Werkzeuge. Update-Quelle, Lizenzserver und Lizenz-Schlüssel sind fest vorgegeben.
+**Version 3.1.0** – Neu in 3.1: Nachfassen, Statuswechsel in Listen, Rückgängig statt Bestätigung, Inline-Bearbeitung, Kunden-Duplikate zusammenführen, Konfliktwarnung, Lesezeichen für Shops, anpassbare Navigation, erweiterte PDF-Vorlagen. Neu in 3.0: überarbeitete Oberfläche (neue Kopfleiste mit Brotkrumen, Suche, «Neu»-Menü und Hinweisen; Dunkelmodus; kompakte Dichte; Tab-Leiste auf dem Handy; ruhigeres Design ohne Klick-Animationen), Update-Quelle `lfausch/vylaris-offers`. Neu in 2.3: Befehlspalette mit Suche (Strg+K), Tastaturkürzel, Entwürfe, «Heute zu tun» und CSV-Export der Listen. Neu in 2.2: KI-Assistent (OpenAI-kompatibles Gateway) mit Position aus Link. Neu in 2.1: Bild pro Position (Offerten, Rechnungen, Vorlagen, PDF). Neu in 2.0/1.8: ohne Lizenzprüfung nutzbar (alle Funktionen frei). Neu in 1.7: Dokumentvorlagen (PDF-Layout), PWA, erweitertes Kundenportal. Neu in 1.5.x/1.6: Assistenten (Schritt für Schritt), ausklappbare Seitenleiste, Änderungsprotokoll nach Updates, Single Sign-On (OpenID Connect), Updates aus GitHub-Releases, Schweizer MWST-System, DSGVO/DSG-Werkzeuge. Update-Quelle, Lizenzserver und Lizenz-Schlüssel sind fest vorgegeben.
 
 PHP/MySQL-Anwendung für Offerten, Aufträge, Rechnungen, Kunden und Versand – **ausgelegt auf die Schweiz** (MWST, QR-Rechnung, CHF). Ohne Framework, ohne Composer, ohne Build-Schritt – läuft auf jedem Shared Hosting mit Plesk.
 
@@ -223,6 +223,17 @@ Offerten sind unveränderlich. Auf der Offerte *Neue Offerte auf Basis dieser* w
 - **Leistungszeitraum**: Im Entwurf kann ein Leistungszeitraum eingetragen werden; ohne Angabe gilt das Rechnungsdatum als Leistungsdatum (Art. 26 MWSTG).
 - **Stornieren**: Entwurf oder offene Rechnung; die Nummer bleibt reserviert (lückenlose Nummernfolge), danach kann eine neue Rechnung zum Auftrag erstellt werden. Rechnungen werden nie gelöscht.
 - Pro Auftrag gibt es höchstens eine aktive Schlussrechnung (dazu beliebig viele Anzahlungen).
+
+### Nachfassen, Duplikate und Komfort (ab 3.1)
+- **Nachfassen** (*Verkauf → Nachfassen*): Offerten ohne Antwort nach X Tagen (Einstellungen → Offerten, 0 = aus). Mailvorlage anpassen und senden oder zurückstellen.
+- **Statuswechsel in Listen:** Aufträge und Rechnungen per Status-Menü ändern.
+- **Rückgängig:** Löschaktionen werden 6 Sekunden verzögert und können zurückgenommen werden.
+- **Inline-Bearbeitung** der Kontaktfelder in der Kundenansicht.
+- **Duplikate:** *Kunden → Duplikate* zeigt ähnliche Kunden; «Zusammenführen» überträgt alle Dokumente und löscht den doppelten Eintrag (im Audit-Log vermerkt).
+- **Konfliktwarnung:** Kunden und Dokumentvorlagen warnen, wenn jemand anderes inzwischen gespeichert hat.
+- **Lesezeichen:** *KI-Assistent* zeigt das Lesezeichen «An VylarisOffers senden». Im Offerten-Editor holt «Aus Zwischenablage» die gesendete Seite. Kein Login-Transfer; Seiten, die Roboter sperren, werden nicht umgangen.
+- **Navigation anpassen:** Sterne für Favoriten, Auge zum Ausblenden von Gruppen (pro Browser).
+- **PDF-Vorlagen:** Dokumentbezeichnung, Spalten/Bilder/Beschreibungen, Kundennummer, UID-Zeile und Grussformel einstellbar.
 
 ### Teilzahlungen und Zahlungsplan
 - **Zahlungsplan** (Karte «Zahlungsplan» einer Entwurfs- oder offenen Rechnung ohne Zahlung): Anzahl Raten (2–12), Abstand in Monaten und erste Fälligkeit wählen – die Raten sind gleich hoch (auf 5 Rappen), der Rest liegt auf der letzten Rate. Raten erscheinen auf Rechnungsseite und PDF; Zahlungen decken die Raten der Reihe nach. Das **Fälligkeitsdatum der Rechnung** folgt der nächsten unbezahlten Rate, damit «Überfällig», Erinnerungen und Dashboard stimmen.
@@ -574,7 +585,7 @@ Die Software kann sich aus einem GitHub-Repository aktualisieren (*Update* in de
 - Ohne Anhang wird der automatisch erzeugte Quellcode-Download des Tags verwendet.
 - Optional hängen Sie ein fertiges ZIP an (z. B. `vylarisoffers.zip`) – dieses hat Vorrang. Zusätzlich kann eine Datei `vylarisoffers.zip.sha256` (SHA-256 als Hex) angehängt werden; sie wird vor dem Einspielen geprüft.
 
-**Update-Quelle**: Die Quelle (`VylarisGroup/vylaris-offers`) ist im Programm fest hinterlegt (`UpdateService::DEFAULT_REPO`) und über die Oberfläche nicht änderbar; Benutzer und Administratoren können sie nicht umstellen. Unter *Update* lässt sich nur die Automatik ein- und ausschalten. Ist das Repository **privat**, trägt der Betreiber ein Lesetoken (*Fine-grained personal access token*, nur dieses Repository, *Contents: Read-only*) serverseitig in `app/config.php` ein:
+**Update-Quelle**: Die Quelle (`lfausch/vylaris-offers`) ist im Programm fest hinterlegt (`UpdateService::DEFAULT_REPO`) und über die Oberfläche nicht änderbar; Benutzer und Administratoren können sie nicht umstellen. Unter *Update* lässt sich nur die Automatik ein- und ausschalten. Ist das Repository **privat**, trägt der Betreiber ein Lesetoken (*Fine-grained personal access token*, nur dieses Repository, *Contents: Read-only*) serverseitig in `app/config.php` ein:
 ```php
 'update' => ['token' => 'github_pat_…'],
 ```
@@ -598,7 +609,7 @@ Quelle ist `CHANGELOG.md` im Hauptordner: pro Version ein Abschnitt `## <Version
 
 ## 14. Seitenleiste und Assistenten
 
-**Seitenleiste.** Die Navigation ist in ausklappbare Gruppen gegliedert: *Verkauf* (Offerten, Aufträge, Rechnungen, Abos), *Kunden* (Anfragen, Kunden), *Katalog*, *Verwaltung* (Berichte, Benutzer, Webseite, Integrationen; nur Administratoren) und *System* (Einstellungen, Update, Systemstatus, E-Mail-Protokoll, Audit-Log; nur Administratoren). Die Gruppe der aktuellen Seite ist immer offen; sonst gilt die zuletzt gewählte Einstellung (pro Browser gemerkt, `localStorage`), standardmässig sind *Verkauf* und *Kunden* offen. Zugeklappte Gruppen zeigen offene Hinweise (neue Aufträge, überfällige Rechnungen …) als Zähler. Neben «Neue Offerte» öffnet der Pfeil ein Schnellmenü.
+**Seitenleiste.** Die Navigation ist in ausklappbare Gruppen gegliedert: *Verkauf* (Offerten, Aufträge, Rechnungen, Abos), *Kunden* (Anfragen, Kunden), *Katalog*, *Verwaltung* (Berichte, Benutzer, Webseite, Integrationen; nur Administratoren) und *System* (Einstellungen, Update, Systemstatus, E-Mail-Protokoll, Audit-Log; nur Administratoren). Die Gruppe der aktuellen Seite ist immer offen; sonst gilt die zuletzt gewählte Einstellung (pro Browser gemerkt, `localStorage`), standardmässig sind *Verkauf* und *Kunden* offen. Zugeklappte Gruppen zeigen offene Hinweise (neue Aufträge, überfällige Rechnungen …) als Zähler. «Neu» (oben rechts) öffnet ein Schnellmenü für Offerte und Kunde, auch mit Assistent. **Kopfleiste:** Brotkrumen, Suche (Strg+K), Hinweise (Glocke), Hell/Dunkel-Schalter und Benutzermenü. Im Benutzermenü wählen Sie **Farbschema** (Hell, Auto, Dunkel – gilt für Verwaltung und Anmeldung, nicht für Portal/PDF) und **Dichte** (Komfortabel/Kompakt); beides wird pro Browser gemerkt. Auf dem Handy gibt es unten eine Tab-Leiste (Start, Offerten, Aufträge, Rechnungen, Mehr).
 
 **Assistenten.** Formulare für Kunde, Offerte, Benutzer, Produktbereich, Positionsvorlage, Steuervorlage und Versandart haben oben einen Umschalter **Formular | Assistent**. Der Assistent führt Schritt für Schritt durch dieselben Felder (Fortschrittsanzeige, Prüfung der Pflichtfelder pro Schritt, bei Offerten zusätzlich «mindestens eine Position», Zusammenfassung zum Schluss). Das normale Formular bleibt der Standard und unverändert nutzbar; der Assistent sendet an dieselbe Adresse. Direktlinks: `…/admin/offers/new?wizard=1`, `…/admin/customers/new?wizard=1`. Bei Fehlern springt der Assistent zum betroffenen Schritt. Technisch: `assets/js/wizard.js` – Formulare werden mit `data-wizard` (eigene Schritte via `data-step`) oder `data-wizard="auto"` (eine Frage pro Schritt) markiert; Details im Kopf der Datei und in `style.md`.
 
@@ -634,3 +645,9 @@ Kunden (Anmeldung per Link) sehen im Portal zusätzlich:
 **Verwalten und Fehlersuche:** *Kunden → Kundenportal* zeigt die Systemprüfung (E-Mail-Versand, Basis-Adresse, Kunden mit Zugang), listet alle Kunden mit Zugang (an/aus, Anmeldelink senden, letzte Anmeldung) und prüft per E-Mail-Adresse, warum eine Anmeldung nicht funktioniert. Häufige Ursachen: kein SMTP-Server eingetragen, Portalzugang beim Kunden ausgeschaltet, abweichende E-Mail-Adresse, Limit (3 Links pro 15 Minuten).
 
 **Hinweis «Powered by VylarisOffers»:** Unten links in der Seitenleiste der Administration steht ein fester Hinweis mit Link auf <https://vylaris.ch>. Er ist Teil des Produkts, nicht abschaltbar und nicht über das Branding änderbar. Das System setzt ihn bei jeder Ausgabe des Admin-Layouts selbst ein (`Brand::enforceWatermark`) und ersetzt veränderte oder entfernte Varianten.
+
+## Release veröffentlichen
+
+1. `APP_VERSION` in `app/bootstrap.php` und `setup.php` erhöhen, `CHANGELOG.md` um `## x.y.z – Datum` ergänzen, `php tests/run.php` ausführen, committen und pushen.
+2. Tag setzen und pushen: `git tag vx.y.z && git push origin vx.y.z`.
+3. Der Workflow `.github/workflows/release.yml` prüft Tag, Versionen und CHANGELOG, führt die Tests aus, baut `vylarisoffers.zip` samt `.sha256` und legt das Release mit den Notizen aus dem CHANGELOG an. Das Update-System der Installationen lädt genau dieses ZIP.

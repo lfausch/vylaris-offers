@@ -74,7 +74,7 @@ final class OrderController
             $changed = OrderService::setStatus($order, $status, $note, $visible, $user);
         } catch (ValidationException $e) {
             flash('error', $e->getMessage());
-            redirect('admin/orders/' . $order['id']);
+            !empty($_POST['inline']) ? back('admin/orders') : redirect('admin/orders/' . $order['id']);
         }
         $msg = $changed ? 'Status auf „' . Status::label('order', $status, $order['area_type']) . '“ geändert.' : 'Notiz gespeichert.';
         if (!empty($_POST['notify']) && $visible) {
@@ -85,7 +85,7 @@ final class OrderController
             }
         }
         flash('success', $msg);
-        redirect('admin/orders/' . $order['id']);
+        !empty($_POST['inline']) ? back('admin/orders') : redirect('admin/orders/' . $order['id']);
     }
 
     public function fulfillment(string $id): void

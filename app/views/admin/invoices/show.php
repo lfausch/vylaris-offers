@@ -17,11 +17,11 @@ $act = static fn(string $a) => e(url('admin/invoices/' . $inv['id'] . '/' . $a))
 <div class="grid gap-6 xl:grid-cols-3">
   <div class="reveal space-y-6 xl:col-span-2">
     <?php if ($inv['status'] === 'cancelled'): ?>
-      <div class="flex gap-3 rounded-2xl bg-slate-100 p-4 text-sm text-slate-700 ring-1 ring-slate-200"><i class="bx bx-block text-xl"></i><p><strong>Diese Rechnung wurde storniert.</strong> Die Nummer bleibt reserviert. <?= $inv['payment_note'] ? e($inv['payment_note']) : '' ?></p></div>
+      <div class="flex gap-3 rounded-xl bg-slate-100 p-4 text-sm text-slate-700 ring-1 ring-slate-200"><i class="bx bx-block text-xl"></i><p><strong>Diese Rechnung wurde storniert.</strong> Die Nummer bleibt reserviert. <?= $inv['payment_note'] ? e($inv['payment_note']) : '' ?></p></div>
     <?php endif; ?>
     <?php include APP_DIR . '/views/partials/tax-review.php'; ?>
     <?php if ($isCredit && $inv['credit_of']): ?>
-      <div class="flex gap-3 rounded-2xl bg-slate-50 p-4 text-sm text-slate-700 ring-1 ring-slate-200"><i class="bx bx-undo text-xl"></i><p>Gutschrift zu Rechnung <a class="link" href="<?= e(url('admin/invoices/' . $inv['credit_of'])) ?>"><?= e((string) $inv['credit_of_number']) ?></a>. <?= $inv['status'] === 'draft' ? 'Sie wirkt erst, wenn Sie sie ausstellen.' : 'Ausgestellt und mit der Rechnung verrechnet.' ?></p></div>
+      <div class="flex gap-3 rounded-xl bg-slate-50 p-4 text-sm text-slate-700 ring-1 ring-slate-200"><i class="bx bx-undo text-xl"></i><p>Gutschrift zu Rechnung <a class="link" href="<?= e(url('admin/invoices/' . $inv['credit_of'])) ?>"><?= e((string) $inv['credit_of_number']) ?></a>. <?= $inv['status'] === 'draft' ? 'Sie wirkt erst, wenn Sie sie ausstellen.' : 'Ausgestellt und mit der Rechnung verrechnet.' ?></p></div>
     <?php endif; ?>
     <?php include APP_DIR . '/views/partials/offer-document.php'; ?>
   </div>
@@ -93,7 +93,7 @@ $act = static fn(string $a) => e(url('admin/invoices/' . $inv['id'] . '/' . $a))
         <?php foreach ($inv['adjustments'] as $ad): ?>
         <li class="flex items-center justify-between gap-2"><span><?= $ad['kind'] === 'credit' ? 'Gutschrift ' . e((string) $ad['credit_number']) : 'Skonto/Nachlass' ?> · <?= fmt_date($ad['adj_date']) ?></span>
           <span class="flex items-center gap-1"><span class="tabular font-medium">−<?= money($ad['amount'], $inv['currency']) ?></span>
-          <?php if ($ad['kind'] === 'discount'): ?><form method="post" action="<?= e(url('admin/invoices/' . $inv['id'] . '/adjustments/' . $ad['id'] . '/delete')) ?>" data-confirm="Eintrag entfernen?" data-confirm-label="Entfernen"><?= csrf_field() ?><button class="btn btn-ghost btn-sm text-rose-600"><i class="bx bx-trash"></i></button></form><?php endif; ?></span></li>
+          <?php if ($ad['kind'] === 'discount'): ?><form method="post" action="<?= e(url('admin/invoices/' . $inv['id'] . '/adjustments/' . $ad['id'] . '/delete')) ?>" data-undo="Eintrag entfernen?"><?= csrf_field() ?><button class="btn btn-ghost btn-sm text-rose-600"><i class="bx bx-trash"></i></button></form><?php endif; ?></span></li>
         <?php endforeach; ?>
       </ul>
       <?php endif; ?>
@@ -173,7 +173,7 @@ $act = static fn(string $a) => e(url('admin/invoices/' . $inv['id'] . '/' . $a))
           <div class="flex shrink-0 gap-1">
             <?php if ((float) $lp['amount'] > 0): ?><a class="btn btn-ghost btn-sm" href="<?= e(url('r/' . $inv['public_id'] . '/receipt/' . $lp['id'])) ?>" data-tip="Quittung"><i class="bx bx-receipt"></i></a><?php endif; ?>
             <?php if (!$lp['provider_payment_id'] && in_array($inv['status'], ['sent', 'paid'], true)): ?>
-            <form method="post" action="<?= e(url('admin/invoices/' . $inv['id'] . '/payments/' . $lp['id'] . '/delete')) ?>" data-confirm="Diesen Zahlungseingang entfernen?" data-confirm-label="Entfernen"><?= csrf_field() ?><button class="btn btn-ghost btn-sm text-rose-600" data-tip="Entfernen"><i class="bx bx-trash"></i></button></form>
+            <form method="post" action="<?= e(url('admin/invoices/' . $inv['id'] . '/payments/' . $lp['id'] . '/delete')) ?>" data-undo="Diesen Zahlungseingang entfernen?"><?= csrf_field() ?><button class="btn btn-ghost btn-sm text-rose-600" data-tip="Entfernen"><i class="bx bx-trash"></i></button></form>
             <?php endif; ?></div>
         </li>
         <?php endforeach; ?>

@@ -49,7 +49,7 @@
     const icons = { success: ['bx-check-circle', 'text-emerald-600 bg-emerald-50'], error: ['bx-error-circle', 'text-rose-600 bg-rose-50'], info: ['bx-info-circle', 'text-sky-600 bg-sky-50'] };
     const [icon, cls] = icons[type] || icons.info;
     const el = document.createElement('div');
-    el.className = 'toast pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-2xl bg-white p-4 shadow-lift ring-1 ring-slate-200';
+    el.className = 'toast pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-xl bg-surface p-4 shadow-lift border border-slate-200';
     el.setAttribute('role', type === 'error' ? 'alert' : 'status');
     el.dataset.timeout = type === 'error' ? '8000' : '4000';
     el.innerHTML = `<span class="grid size-8 shrink-0 place-items-center rounded-lg ${cls}"><i class="bx ${icon} text-xl"></i></span>
@@ -97,6 +97,45 @@
     form.dispatchEvent(new Event('modal:filled'));
   };
 
+  /* ------------------------------------------------ Darstellung: Farbschema + Dichte */
+  const pref = {
+    get(k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* ohne Speicher weiter */ } },
+  };
+  const darkMq = window.matchMedia('(prefers-color-scheme: dark)');
+  const isDark = () => document.documentElement.classList.contains('dark');
+  const syncSegs = () => {
+    const t = pref.get('theme', 'auto'), d = pref.get('density', 'comfortable');
+    $$('[data-theme]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.theme === t ? 'true' : 'false'));
+    $$('[data-density]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.density === d ? 'true' : 'false'));
+  };
+  const applyTheme = (t) => {
+    pref.set('theme', t);
+    document.documentElement.classList.toggle('dark', t === 'dark' || (t === 'auto' && darkMq.matches));
+    syncSegs();
+  };
+  const applyDensity = (d) => {
+    pref.set('density', d);
+    document.documentElement.classList.toggle('compact', d === 'compact');
+    syncSegs();
+  };
+  syncSegs();
+  const onSchemeChange = () => { if (pref.get('theme', 'auto') === 'auto') applyTheme('auto'); };
+  if (darkMq.addEventListener) darkMq.addEventListener('change', onSchemeChange);
+  // Beim Drucken immer hell
+  let wasDark = false;
+  window.addEventListener('beforeprint', () => { wasDark = isDark(); document.documentElement.classList.remove('dark'); });
+  window.addEventListener('afterprint', () => { if (wasDark) document.documentElement.classList.add('dark'); });
+  document.addEventListener('click', (ev) => {
+    const t = ev.target;
+    const th = t.closest('[data-theme]');
+    if (th) return applyTheme(th.dataset.theme);
+    const de = t.closest('[data-density]');
+    if (de) return applyDensity(de.dataset.density);
+    if (t.closest('[data-theme-toggle]')) return applyTheme(isDark() ? 'light' : 'dark');
+    if (t.closest('[data-palette-help]') && window.appShortcutHelp) { $$('[data-dropdown].is-open').forEach((dd) => dd.classList.remove('is-open')); window.appShortcutHelp(); }
+  });
+
   /* ------------------------------------------------ Ausklappbare Seitenleiste */
   const navStore = {
     get(k) { try { return localStorage.getItem('nav:' + k); } catch (e) { return null; } },
@@ -128,6 +167,61 @@
     if (act && act.scrollIntoView) act.scrollIntoView({ block: 'nearest' });
   };
   initNav();
+
+  /* Navigation anpassen: Favoriten (Stern) und ausgeblendete Gruppen (Auge), pro Browser gemerkt */
+  const navCustom = () => {
+    const nav = $('[data-nav]');
+    if (!nav) return;
+    const read = (k) => { try { const v = JSON.parse(navStore.get(k) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
+    let favs = read('favs'), hidden = read('hidden');
+    const links = () => $$('.nav-link-sub[href]', nav);
+    const keyOf = (a) => a.getAttribute('href');
+    const paint = () => {
+      const box = $('[data-nav-favs]', nav), list = $('[data-nav-favs-list]', nav);
+      list.replaceChildren();
+      const items = favs.map((h) => links().find((a) => keyOf(a) === h)).filter(Boolean);
+      items.forEach((a) => {
+        const c = document.createElement('a');
+        c.href = a.href; c.className = 'nav-link' + (a.classList.contains('is-active') ? ' is-active' : '');
+        c.innerHTML = a.querySelector('i').outerHTML + '<span class="flex-1"></span>';
+        c.querySelector('span').textContent = a.querySelector('span').textContent;
+        list.appendChild(c);
+      });
+      box.hidden = items.length === 0;
+      $$('.nav-group', nav).forEach((g) => { g.hidden = hidden.includes(g.dataset.navGroup) && !document.body.classList.contains('nav-editing') && g.dataset.hasActive !== '1'; g.classList.toggle('is-muted', hidden.includes(g.dataset.navGroup)); });
+      $$('.nav-star', nav).forEach((b) => { const on = favs.includes(b.dataset.href); b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.firstElementChild.className = 'bx ' + (on ? 'bxs-star' : 'bx-star'); });
+      $$('.nav-eye', nav).forEach((b) => { const off = hidden.includes(b.dataset.group); b.firstElementChild.className = 'bx ' + (off ? 'bx-hide' : 'bx-show'); b.setAttribute('aria-pressed', off ? 'true' : 'false'); });
+    };
+    const decorate = () => {
+      links().forEach((a) => {
+        if (a.querySelector('.nav-star')) return;
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'nav-star'; b.dataset.href = keyOf(a); b.setAttribute('aria-label', 'Als Favorit markieren'); b.innerHTML = '<i class="bx bx-star"></i>';
+        a.appendChild(b);
+      });
+      $$('.nav-group-btn', nav).forEach((btn) => {
+        if (btn.querySelector('.nav-eye')) return;
+        const e = document.createElement('span'); e.className = 'nav-eye'; e.setAttribute('role', 'button'); e.tabIndex = 0; e.dataset.group = btn.closest('.nav-group').dataset.navGroup; e.setAttribute('aria-label', 'Gruppe ausblenden'); e.innerHTML = '<i class="bx bx-show"></i>';
+        btn.insertBefore(e, btn.lastElementChild);
+      });
+    };
+    nav.addEventListener('click', (ev) => {
+      const star = ev.target.closest('.nav-star');
+      if (star) { ev.preventDefault(); ev.stopPropagation(); const h = star.dataset.href; favs = favs.includes(h) ? favs.filter((x) => x !== h) : [...favs, h]; navStore.set('favs', JSON.stringify(favs)); paint(); return; }
+      const eye = ev.target.closest('.nav-eye');
+      if (eye) { ev.preventDefault(); ev.stopPropagation(); const g = eye.dataset.group; hidden = hidden.includes(g) ? hidden.filter((x) => x !== g) : [...hidden, g]; navStore.set('hidden', JSON.stringify(hidden)); paint(); return; }
+      const ed = ev.target.closest('[data-nav-edit]');
+      if (ed) {
+        const on = !document.body.classList.contains('nav-editing');
+        document.body.classList.toggle('nav-editing', on);
+        ed.setAttribute('aria-pressed', on ? 'true' : 'false');
+        $('[data-nav-edit-label]', ed).textContent = on ? 'Fertig' : 'Navigation anpassen';
+        if (on) decorate();
+        paint();
+      }
+    }, true);
+    decorate(); paint();
+  };
+  navCustom();
 
   /* ------------------------------------------------ Bestätigungsdialog */
   const confirmModal = () => $('#confirm-modal');
@@ -205,6 +299,16 @@
       const dd = ddToggle.closest('[data-dropdown]');
       const open = dd.classList.toggle('is-open');
       ddToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      // In scrollbaren Tabellen würde das Menü abgeschnitten: dort fixiert positionieren.
+      const menu = $('.dropdown-menu', dd);
+      if (open && menu && dd.closest('.overflow-x-auto')) {
+        const r = ddToggle.getBoundingClientRect();
+        const mh = menu.offsetHeight || 200, mw = menu.offsetWidth || 208;
+        menu.style.position = 'fixed';
+        menu.style.left = Math.max(8, Math.min(r.left, window.innerWidth - mw - 8)) + 'px';
+        menu.style.top = (r.bottom + mh + 12 > window.innerHeight ? Math.max(8, r.top - mh - 6) : r.bottom + 6) + 'px';
+        menu.style.right = 'auto';
+      }
       return;
     }
 
@@ -250,11 +354,105 @@
     if (ev.key === 'Enter' && ev.target.matches('tr[data-href]')) window.location.href = ev.target.dataset.href;
   });
 
+  /* Rückgängig statt Bestätigungsdialog: Aktion wird mit Verzögerung ausgeführt (data-undo="Text").
+     Verlässt man die Seite vorher, wird sie sofort im Hintergrund ausgeführt. */
+  let pendingUndo = null;
+  const commitUndo = (p, viaFetch) => {
+    if (!p || p.done) return;
+    p.done = true;
+    clearTimeout(p.timer);
+    p.el.remove();
+    pendingUndo = null;
+    p.form.dataset.undone = '1';
+    if (viaFetch) {
+      try { fetch(p.form.action, { method: 'POST', body: new FormData(p.form), keepalive: true, credentials: 'same-origin' }); } catch (e) { /* egal */ }
+      return;
+    }
+    if (p.btn) setLoading(p.btn, true);
+    HTMLFormElement.prototype.submit.call(p.form);
+  };
+  const startUndo = (form, submitter) => {
+    if (pendingUndo) commitUndo(pendingUndo, false);
+    const secs = 6;
+    const text = (form.dataset.undo.split('?')[0] || 'Aktion').trim();
+    const el = document.createElement('div');
+    el.className = 'undo-bar';
+    el.setAttribute('role', 'status');
+    el.innerHTML = '<i class="bx bx-time-five text-lg text-slate-300"></i><span class="undo-text"></span><button type="button" class="undo-btn">Rückgängig</button><span class="undo-progress"></span>';
+    $('.undo-text', el).textContent = text + ' …';
+    el.style.setProperty('--undo-secs', secs + 's');
+    document.body.appendChild(el);
+    const p = { form, el, btn: submitter || $('[type=submit], button:not([type])', form), done: false, timer: setTimeout(() => commitUndo(p, false), secs * 1000) };
+    pendingUndo = p;
+    $('.undo-btn', el).addEventListener('click', () => {
+      clearTimeout(p.timer); p.done = true; el.remove(); pendingUndo = null;
+      window.toast('Rückgängig gemacht – nichts wurde geändert.', 'info');
+    });
+  };
+  window.addEventListener('scroll', () => { $$('[data-dropdown].is-open').forEach((dd) => { if (dd.closest('.overflow-x-auto') || dd.closest('.table')) dd.classList.remove('is-open'); }); }, { passive: true, capture: true });
+  window.addEventListener('pagehide', () => { if (pendingUndo) commitUndo(pendingUndo, true); });
+
+  /* Inline-Bearbeitung: <span data-inline data-url data-field data-type data-prefix data-value> mit .ie-view und .ie-btn */
+  const initInline = (box) => {
+    if (box.classList.contains('is-editing')) return;
+    const view = $('.ie-view', box);
+    const orig = box.dataset.value || '';
+    const input = document.createElement('input');
+    input.type = box.dataset.type || 'text';
+    input.value = orig;
+    input.className = 'input !min-h-8 !py-1 text-sm ie-input';
+    input.setAttribute('aria-label', box.dataset.label || 'Wert');
+    box.classList.add('is-editing');
+    view.hidden = true; $('.ie-btn', box).hidden = true;
+    box.appendChild(input); input.focus(); input.select();
+    let busy = false, closed = false;
+    const close = () => { if (closed) return; closed = true; input.remove(); view.hidden = false; $('.ie-btn', box).hidden = false; box.classList.remove('is-editing'); };
+    const save = async () => {
+      if (busy || closed) return;
+      const v = input.value.trim();
+      if (v === orig) return close();
+      busy = true; input.disabled = true;
+      try {
+        const body = new URLSearchParams({ field: box.dataset.field, value: v, _csrf: $('meta[name="csrf-token"]').content });
+        const res = await fetch(box.dataset.url, { method: 'POST', body, credentials: 'same-origin', headers: { Accept: 'application/json' } });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) { window.toast(data.error || 'Speichern fehlgeschlagen.', 'error'); busy = false; input.disabled = false; input.focus(); return; }
+        box.dataset.value = data.value;
+        const pre = box.dataset.prefix || '';
+        if (data.value === '') {
+          view.innerHTML = '';
+          const em = document.createElement('span'); em.className = 'text-slate-400'; em.textContent = (box.dataset.label || '') + ' hinzufügen'; view.appendChild(em);
+        } else {
+          view.innerHTML = '';
+          const a = document.createElement('a');
+          a.className = ['email', 'url'].includes(box.dataset.type) ? 'link' : 'hover:text-brand-700';
+          a.href = pre + (pre === 'tel:' ? data.value.replace(/[^+\d]/g, '') : data.value);
+          a.textContent = box.dataset.type === 'url' ? data.value.replace(/^https?:\/\//, '') : data.value;
+          if (box.dataset.type === 'url') { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+          view.appendChild(a);
+        }
+        window.toast((box.dataset.label || 'Wert') + ' gespeichert.', 'success');
+        close();
+      } catch (e) { window.toast('Keine Verbindung – nicht gespeichert.', 'error'); busy = false; input.disabled = false; }
+    };
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); save(); } if (e.key === 'Escape') { e.stopPropagation(); close(); } });
+    input.addEventListener('blur', () => setTimeout(save, 120));
+  };
+  document.addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-inline-edit]');
+    if (b) { ev.preventDefault(); initInline(b.closest('[data-inline]')); }
+  });
+
   /* Formulare: Bestätigung + Ladezustand + Doppelklick-Schutz */
   document.addEventListener('submit', async (ev) => {
     const form = ev.target;
     if (!(form instanceof HTMLFormElement)) return;
     if (ev.defaultPrevented) return;   // z. B. clientseitige Prüfung (Unterschrift) hat das Absenden gestoppt
+    if (form.dataset.undo && !form.dataset.undone) {
+      ev.preventDefault();
+      startUndo(form, ev.submitter);
+      return;
+    }
     if (form.dataset.confirm && !form.dataset.confirmed) {
       ev.preventDefault();
       const ok = await askConfirm(form.dataset.confirm, form.dataset.confirmLabel, form.dataset.confirmVariant);

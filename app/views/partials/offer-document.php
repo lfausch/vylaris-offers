@@ -196,7 +196,7 @@ $companyLines = array_filter([
   </div>
 
   <?php if ($isInvoice && !$isCreditDoc && $offer['status'] !== 'cancelled'): ?>
-  <div class="mx-5 mb-6 rounded-2xl p-4 text-sm ring-1 sm:mx-10 <?= $offer['status'] === 'paid' ? 'bg-emerald-50 text-emerald-900 ring-emerald-200' : 'bg-slate-50 text-slate-700 ring-slate-200' ?>">
+  <div class="mx-5 mb-6 rounded-xl p-4 text-sm ring-1 sm:mx-10 <?= $offer['status'] === 'paid' ? 'bg-emerald-50 text-emerald-900 ring-emerald-200' : 'bg-slate-50 text-slate-700 ring-slate-200' ?>">
     <?php if ($offer['status'] === 'paid'): ?>
       <p class="flex items-center gap-2 font-semibold"><i class="bx bx-check-circle text-xl"></i>Bezahlt am <?= fmt_date($offer['paid_at']) ?> – vielen Dank!</p>
     <?php elseif (!empty($offer['installments'])): ?>

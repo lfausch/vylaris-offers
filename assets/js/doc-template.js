@@ -19,7 +19,7 @@
       q.append(k, String(v));
     });
     // Nicht angehakte Kontrollkästchen fehlen in FormData → als 0 melden
-    ['logo', 'page_numbers'].forEach((n) => { if (!q.has(n)) q.set(n, '0'); });
+    ['logo', 'page_numbers', 'show_pos', 'show_images', 'show_desc', 'show_customer_no', 'show_uid'].forEach((n) => { if (!q.has(n)) q.set(n, '0'); });
     q.set('kind', kind);
     q.set('t', String(Date.now()));
     return q.toString();

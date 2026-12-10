@@ -11,8 +11,8 @@ foreach ($checks as $c) {
 }
 $ping = url('health') . '?token=' . $token;
 ?>
-<div class="reveal mb-6 flex items-center gap-4 rounded-2xl p-5 ring-1 <?= ['ok' => 'bg-emerald-50 ring-emerald-200', 'warn' => 'bg-amber-50 ring-amber-200', 'fail' => 'bg-rose-50 ring-rose-200'][$summary['level']] ?>">
-  <span class="grid size-12 shrink-0 place-items-center rounded-xl bg-white text-3xl shadow-sm <?= ['ok' => 'text-emerald-600', 'warn' => 'text-amber-600', 'fail' => 'text-rose-600'][$summary['level']] ?>"><i class="bx <?= $si ?>"></i></span>
+<div class="reveal mb-6 flex items-center gap-4 rounded-xl p-5 ring-1 <?= ['ok' => 'bg-emerald-50 ring-emerald-200', 'warn' => 'bg-amber-50 ring-amber-200', 'fail' => 'bg-rose-50 ring-rose-200'][$summary['level']] ?>">
+  <span class="grid size-12 shrink-0 place-items-center rounded-xl bg-surface text-3xl shadow-sm <?= ['ok' => 'text-emerald-600', 'warn' => 'text-amber-600', 'fail' => 'text-rose-600'][$summary['level']] ?>"><i class="bx <?= $si ?>"></i></span>
   <div><p class="font-semibold text-slate-900"><?= ['ok' => 'Alles in Ordnung', 'warn' => 'Es gibt Hinweise', 'fail' => 'Es gibt Probleme, die Ihre Aufmerksamkeit brauchen'][$summary['level']] ?></p>
     <p class="text-sm text-slate-600"><?= $summary['ok'] ?> in Ordnung · <?= $summary['warn'] ?> Hinweis(e) · <?= $summary['fail'] ?> Problem(e)</p></div>
 </div>

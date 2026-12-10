@@ -1,0 +1,54 @@
+name: Release
+
+# Startet bei einem Tag wie v3.1.0, prüft Version und Tests, baut das ZIP
+# und veröffentlicht es als GitHub-Release (Quelle für das Update-System).
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, pdo_mysql, gd, curl, zip
+
+      - name: Version prüfen
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          APP=$(grep -oP "define\('APP_VERSION', '\K[^']+" app/bootstrap.php)
+          SETUP=$(grep -oP "define\('APP_VERSION', '\K[^']+" setup.php)
+          echo "Tag=$VERSION bootstrap=$APP setup=$SETUP"
+          [ "$VERSION" = "$APP" ] && [ "$VERSION" = "$SETUP" ] || { echo "::error::Tag, app/bootstrap.php und setup.php haben unterschiedliche Versionen"; exit 1; }
+          grep -q "^## $VERSION " CHANGELOG.md || { echo "::error::CHANGELOG.md hat keinen Abschnitt für $VERSION"; exit 1; }
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - name: Tests
+        run: php tests/run.php
+
+      - name: ZIP bauen
+        run: |
+          mkdir -p dist/offerten
+          git archive HEAD --prefix=offerten/ | tar -x -C dist
+          (cd dist && zip -qr vylarisoffers.zip offerten)
+          (cd dist && sha256sum vylarisoffers.zip > vylarisoffers.zip.sha256)
+          ls -l dist
+
+      - name: Release-Notizen aus CHANGELOG.md
+        run: |
+          awk -v v="$VERSION" '$0 ~ "^## "v" " {f=1; next} /^## / && f {exit} f' CHANGELOG.md > dist/notes.md
+          test -s dist/notes.md
+
+      - name: Release veröffentlichen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/vylarisoffers.zip dist/vylarisoffers.zip.sha256 \
+            --title "VylarisOffers $VERSION" --notes-file dist/notes.md --verify-tag

@@ -7,7 +7,7 @@ $v = static fn(string $k) => e((string) ($old[$k] ?? ''));
   <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Meine Angaben</h1>
   <p class="mt-1 text-sm text-slate-500">Halten Sie Ihre Kontakt- und Rechnungsadresse aktuell. Änderungen gelten für künftige Offerten und Rechnungen; bereits erstellte Dokumente bleiben unverändert.</p>
 </div>
-<?php if ($errors): ?><div class="reveal mt-6 flex gap-3 rounded-2xl bg-rose-50 p-4 text-sm text-rose-800 ring-1 ring-rose-200" role="alert"><i class="bx bx-error-circle text-xl"></i><div><?php foreach ($errors as $er): ?><p><?= e($er) ?></p><?php endforeach; ?></div></div><?php endif; ?>
+<?php if ($errors): ?><div class="reveal mt-6 flex gap-3 rounded-xl bg-rose-50 p-4 text-sm text-rose-800 ring-1 ring-rose-200" role="alert"><i class="bx bx-error-circle text-xl"></i><div><?php foreach ($errors as $er): ?><p><?= e($er) ?></p><?php endforeach; ?></div></div><?php endif; ?>
 <form method="post" action="<?= e(url('portal/profile')) ?>" class="reveal mt-6 card max-w-3xl"><?= csrf_field() ?>
   <div class="grid gap-4 p-5 sm:grid-cols-6 sm:p-6">
     <div class="sm:col-span-2"><label class="label" for="salutation">Anrede</label>

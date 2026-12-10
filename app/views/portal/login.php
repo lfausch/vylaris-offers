@@ -6,7 +6,7 @@
     <p class="mt-4 max-w-md text-base leading-relaxed text-slate-600">Im Kundenportal sehen Sie alle Offerten von <?= e(Settings::get('company_name')) ?>, den Bearbeitungsstand Ihrer Aufträge und – sobald verfügbar – Versand- und Lieferinformationen.</p>
     <ul class="mt-6 space-y-3 text-sm text-slate-700">
       <?php foreach ([['bx-file', 'Offerten ansehen, annehmen oder ablehnen'], ['bx-package', 'Auftragsstatus in Echtzeit verfolgen'], ['bx-map-pin', 'Sendungsverfolgung und digitale Lieferungen']] as [$i, $t]): ?>
-        <li class="flex items-center gap-3"><span class="grid size-8 place-items-center rounded-lg bg-white text-lg text-brand-600 shadow-sm ring-1 ring-slate-200"><i class="bx <?= $i ?>"></i></span><?= $t ?></li>
+        <li class="flex items-center gap-3"><span class="grid size-8 place-items-center rounded-lg bg-surface text-lg text-brand-600 shadow-sm ring-1 ring-slate-200"><i class="bx <?= $i ?>"></i></span><?= $t ?></li>
       <?php endforeach; ?>
     </ul>
   </div>

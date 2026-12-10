@@ -74,13 +74,65 @@ final class CustomerController
         Auth::requireUser();
         $customer = $this->find((int) $id);
         [$data, $errors] = $this->validate($_POST, (int) $customer['id']);
-        if ($errors) {
-            view('admin/customers/form', ['customer' => array_merge($customer, $data), 'errors' => $errors]);
+        $conflict = VersionGuard::conflict((string) ($_POST['_v'] ?? ''), $customer['updated_at'] ?? null);
+        if ($errors || $conflict) {
+            view('admin/customers/form', ['customer' => array_merge($customer, $data, ['updated_at' => $customer['updated_at']]), 'errors' => $errors, 'conflict' => $conflict]);
         }
         $data['updated_at'] = now();
         DB::update('customers', $data, 'id = :id', [':id' => $customer['id']]);
         flash('success', 'Die Kundendaten wurden gespeichert.');
         redirect('admin/customers/' . $customer['id']);
+    }
+
+    /** Ähnliche Kunden (JSON) für den Hinweis im Formular. */
+    public function similar(): void
+    {
+        Auth::requireUser();
+        $rows = CustomerDuplicates::similar($_GET, input_int('exclude') ?: 0);
+        json_response(['items' => array_map(static fn($c) => [
+            'id' => (int) $c['id'], 'no' => $c['customer_no'], 'name' => customer_name($c), 'city' => (string) $c['city'],
+            'why' => $c['why'], 'url' => url('admin/customers/' . $c['id']),
+        ], $rows)]);
+    }
+
+    public function duplicates(): void
+    {
+        Auth::requireUser();
+        view('admin/customers/duplicates', ['groups' => CustomerDuplicates::groups()]);
+    }
+
+    public function merge(): void
+    {
+        $user = Auth::requireUser();
+        try {
+            CustomerDuplicates::merge(input_int('keep') ?: 0, input_int('drop') ?: 0, $user);
+            flash('success', 'Die Kunden wurden zusammengeführt. Offerten, Aufträge und Rechnungen gehören jetzt zum behaltenen Kunden.');
+        } catch (ValidationException $e) {
+            flash('error', $e->getMessage());
+        }
+        redirect('admin/customers/duplicates');
+    }
+
+    /** Einzelnes Feld direkt in der Detailansicht ändern (Inline-Bearbeitung, JSON). */
+    public function field(string $id): void
+    {
+        Auth::requireUser();
+        $customer = $this->find((int) $id);
+        $field = (string) input('field');
+        if (!in_array($field, ['email', 'phone', 'mobile', 'website'], true)) {
+            json_response(['ok' => false, 'error' => 'Dieses Feld kann nicht direkt geändert werden.'], 422);
+        }
+        $merged = array_merge($customer, [$field => (string) input('value', '')]);
+        [$data, $errors] = $this->validate($merged, (int) $customer['id']);
+        if (isset($errors[$field])) {
+            json_response(['ok' => false, 'error' => $errors[$field]], 422);
+        }
+        if ($field === 'email' && $data['email'] === '') {
+            json_response(['ok' => false, 'error' => 'Die E-Mail-Adresse darf nicht leer sein.'], 422);
+        }
+        DB::update('customers', [$field => $data[$field], 'updated_at' => now()], 'id = :id', [':id' => $customer['id']]);
+        Audit::log('customer_field_changed', $field, 'customer', (int) $customer['id']);
+        json_response(['ok' => true, 'value' => (string) ($data[$field] ?? '')]);
     }
 
     public function destroy(string $id): void

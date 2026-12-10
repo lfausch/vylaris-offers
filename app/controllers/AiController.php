@@ -82,4 +82,62 @@ final class AiController
         Audit::log('ai_import', mb_substr($item['source'], 0, 200), null, null, $user);
         json_response(['ok' => true, 'item' => $item, 'image_url' => ItemImage::url($item['image'] ?: null)]);
     }
+
+    /** Zielseite des Lesezeichens (öffnet sich als Fenster und wartet auf die Seitendaten). */
+    public function clip(): void
+    {
+        Auth::requireUser();
+        view('admin/ai/clip', ['ready' => AiService::enabled(), 'listUrl' => url('admin/offers/new')], 'minimal');
+    }
+
+    /** Seitendaten vom Lesezeichen: auslesen und in die Zwischenablage des Benutzers legen. */
+    public function clipSave(): void
+    {
+        $user = Auth::requireUser();
+        if (!AiService::enabled()) {
+            json_response(['ok' => false, 'error' => 'Die KI-Anbindung ist nicht aktiviert.'], 403);
+        }
+        $bucket = 'ai-import:' . substr(hash('sha256', session_id()), 0, 16);
+        if (RateLimit::tooMany($bucket, 20, 600)) {
+            json_response(['ok' => false, 'error' => 'Zu viele Importe in kurzer Zeit. Bitte kurz warten.'], 429);
+        }
+        RateLimit::hit($bucket);
+        $url = input_str('url', 2000);
+        $html = (string) ($_POST['html'] ?? '');
+        if ($url === '' || trim($html) === '') {
+            json_response(['ok' => false, 'error' => 'Es wurden keine Seitendaten empfangen.'], 422);
+        }
+        try {
+            $item = UrlImporter::import($url, null, $html);
+        } catch (RuntimeException $e) {
+            json_response(['ok' => false, 'error' => $e->getMessage()], 422);
+        } catch (Throwable $e) {
+            ErrorHandler::log($e);
+            json_response(['ok' => false, 'error' => 'Der Import ist fehlgeschlagen.'], 500);
+        }
+        $item['image_url'] = ItemImage::url($item['image'] ?: null);
+        ClipStore::add((int) $user['id'], $item);
+        Audit::log('ai_clip', mb_substr($item['source'], 0, 200), null, null, $user);
+        json_response(['ok' => true, 'item' => $item]);
+    }
+
+    /** Zwischenablage des Benutzers (für den Offerten-Editor). */
+    public function clips(): void
+    {
+        $user = Auth::requireUser();
+        $out = [];
+        foreach (ClipStore::all((int) $user['id']) as $c) {
+            $it = $c['item'];
+            $it['image_url'] = ItemImage::url(($it['image'] ?? '') ?: null);
+            $out[] = ['id' => $c['id'], 'time' => $c['time'], 'item' => $it];
+        }
+        json_response(['ok' => true, 'clips' => $out]);
+    }
+
+    public function clipDelete(): void
+    {
+        $user = Auth::requireUser();
+        ClipStore::remove((int) $user['id'], input_str('id', 20));
+        json_response(['ok' => true]);
+    }
 }

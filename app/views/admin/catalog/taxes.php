@@ -5,7 +5,7 @@ $actions = '<button type="button" class="btn btn-primary" data-modal-open="modal
 include APP_DIR . '/views/partials/page-header.php';
 ?>
 <?php if (!TaxService::liable()): ?>
-<div class="reveal mb-6 flex gap-3 rounded-2xl bg-amber-50 p-4 text-sm text-amber-900 ring-1 ring-amber-200"><i class="bx bx-info-circle text-xl"></i><p><strong>Nicht MWST-pflichtig:</strong> In Offerten und Rechnungen steht nur «Ohne MWST» zur Verfügung. Die Sätze unten sind aktuell ausgeblendet (Einstellungen → Firma → MWST).</p></div>
+<div class="reveal mb-6 flex gap-3 rounded-xl bg-amber-50 p-4 text-sm text-amber-900 ring-1 ring-amber-200"><i class="bx bx-info-circle text-xl"></i><p><strong>Nicht MWST-pflichtig:</strong> In Offerten und Rechnungen steht nur «Ohne MWST» zur Verfügung. Die Sätze unten sind aktuell ausgeblendet (Einstellungen → Firma → MWST).</p></div>
 <?php endif; ?>
 <div class="max-w-3xl">
   <section class="reveal card overflow-hidden">
@@ -22,7 +22,7 @@ include APP_DIR . '/views/partials/page-header.php';
           <?php if (!$t['active']): ?><span class="badge badge-slate">inaktiv</span><?php endif; ?>
           <div class="flex gap-1">
             <button type="button" class="btn btn-ghost btn-icon" data-modal-open="modal-tax" data-modal-title="Steuervorlage bearbeiten" data-fill="<?= json_attr(['id' => $t['id'], 'name' => $t['name'], 'label' => $t['label'], 'rate' => qty($t['rate']), 'tax_class' => $t['tax_class'] ?? 'taxable', 'valid_from' => $t['valid_from'] ?? '', 'valid_to' => $t['valid_to'] ?? '', 'is_default' => $t['is_default'], 'active' => $t['active'], 'sort' => $t['sort']]) ?>" data-tip="Bearbeiten" aria-label="Bearbeiten"><i class="bx bx-edit text-lg"></i></button>
-            <form method="post" action="<?= e(url('admin/taxes/' . $t['id'] . '/delete')) ?>" data-confirm="Steuervorlage „<?= e($t['name']) ?>“ löschen?" data-confirm-label="Löschen"><?= csrf_field() ?><button class="btn btn-ghost btn-icon text-slate-400 hover:text-rose-600" data-tip="Löschen" aria-label="Löschen"><i class="bx bx-trash text-lg"></i></button></form>
+            <form method="post" action="<?= e(url('admin/taxes/' . $t['id'] . '/delete')) ?>" data-undo="Steuervorlage „<?= e($t['name']) ?>“ löschen?"><?= csrf_field() ?><button class="btn btn-ghost btn-icon text-slate-400 hover:text-rose-600" data-tip="Löschen" aria-label="Löschen"><i class="bx bx-trash text-lg"></i></button></form>
           </div>
         </li>
       <?php endforeach; ?>
