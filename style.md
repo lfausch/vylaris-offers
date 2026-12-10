@@ -199,9 +199,8 @@ Seitenkopf: `partials/page-header.php` (Zurück-Link, Titel, Untertitel, Aktione
 - Kleine Zähler rechts im Menüpunkt: neue Anfragen, neue Aufträge, überfällige Rechnungen; ausserdem Systemstatus (Anzahl Probleme), Update (`●` wenn eine neue Version bereitsteht).
 - Aktiver Punkt: `is-active` (Markentönung).
 - **Obere Leiste (ab 3.0):** Brotkrumen (Gruppe › Bereich › Seite), Suchfeld (öffnet die Befehlspalette), «Neu»-Menü, Hinweise-Glocke (neue Aufträge, überfällige Rechnungen, Anfragen, Nachrichten), Hell/Dunkel-Schalter und Benutzermenü (Profil, Farbschema Hell/Auto/Dunkel, Dichte Komfortabel/Kompakt, Tastenkürzel, Abmelden).
-- Die Seitenleiste enthält nur noch Navigation, Version und den festen Hinweis.
+- Die Seitenleiste enthält nur noch Navigation und Version.
 - **Mobil:** Seitenleiste gleitet von links herein (`translateX`, 300 ms); zusätzlich fixe **Tab-Leiste** unten (Start, Offerten, Aufträge, Rechnungen, Mehr) mit Zählern.
-- Ganz unten in der Seitenleiste steht der Hinweis «Powered by VylarisOffers» (`Brand::POWERED_BY`) – die einzige feste Kennzeichnung; Firmenname, Logo und Farbe sind sonst vollständig anpassbar.
 
 ### 5.2 Typische Seitenmuster
 

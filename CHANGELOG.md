@@ -2,6 +2,14 @@
 
 Format: pro Version ein Abschnitt `## <Version> – <Datum>` mit Unterabschnitten `### Neu`, `### Verbessert`, `### Behoben`, `### Hinweis`. Einträge sind Aufzählungspunkte; `**fett**` und `` `Code` `` sind erlaubt. Die neueste Version steht oben. Der Inhalt wird Mitarbeitenden beim ersten Anmelden nach einem Update angezeigt.
 
+## 3.1.1 – 2026-12-10
+
+### Verbessert
+- Der Hinweis «Powered by VylarisOffers» unten in der Seitenleiste der Administration wurde entfernt.
+
+### Hinweis
+- Keine Datenbankänderung.
+
 ## 3.1.0 – 2026-12-10
 
 ### Neu
