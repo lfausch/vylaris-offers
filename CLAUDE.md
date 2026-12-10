@@ -1,0 +1,49 @@
+# CLAUDE.md – VylarisOffers
+
+Kontext für neue Sessions. Stand: Version 3.1.0 (2026-12-10).
+
+## Projekt
+- Deutschsprachiges Offerten-, Auftrags- und Rechnungssystem, PHP 8.3 + MySQL/MariaDB, **ohne Framework**, läuft auf Plesk (Schweiz, MWST, QR-Rechnung).
+- Repository: `lfausch/vylaris-offers` (Branch `main`; früher `VylarisGroup`). Update-Quelle der Installationen: `UpdateService::DEFAULT_REPO = 'lfausch/vylaris-offers'`, lädt das Release-ZIP samt `.sha256`.
+- Nicht im Repo: `app/config.php`, `storage/**`, `install.lock`.
+
+## Arbeitsregeln des Nutzers
+- Antworten auf **Deutsch**, kurz. Bei Aufgaben länger als ca. 1 Minute eine kurze Zwischenmeldung.
+- Nur bei echter Mehrdeutigkeit nachfragen.
+- Bei **jeder Änderung** aktualisieren: Setup-Assistent (`setup.php`), `README.md`, `style.md`, `CHANGELOG.md`, Tests (`tests/run.php`) und das ZIP.
+- Keine Emojis; in Oberflächen Boxicons verwenden.
+- **Keine Klick-Animationen** bei Buttons (kein Eindrücken/Skalieren beim Drücken); Hover-Effekte sind erlaubt.
+- Nicht über offene/unveröffentlichte Releases oder Tags sprechen.
+- Commit-Nachrichten enden mit:
+  `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>` und `Claude-Session: <Session-URL>`.
+- PR-Beschreibungen enden mit `🤖 Generated with [Claude Code](https://claude.com/claude-code)` und der Session-URL.
+
+## Grenzen (nicht umgehen)
+- Kein Umgehen von Bot-Schutz anderer Seiten (kein Browser-User-Agent, kein Cookie-/Login-Abgreifen, keine UA-Einstellung); robots.txt wird respektiert.
+- Zugangsdaten für Shops (z. B. Alltron) werden nicht gespeichert oder verwendet. Der Weg dafür ist das Lesezeichen «An VylarisOffers senden» (Daten kommen aus dem eigenen, angemeldeten Browser).
+- SSRF-Schutz beim Abruf von Seiten: nur öffentliche IPs (`ai.allow_private` nur für lokale Tests).
+- Lizenz-/Plan-System gibt es nicht mehr (ab 2.0 alles frei).
+
+## Aufbau
+- `index.php` Router (`$r->get/post`, Parameter `{id}`/`{type}`), `app/controllers`, `app/services`, `app/lib` (u. a. `DB`, `Settings`, `Audit`, `History`), `app/views` (Layouts `admin`, `minimal`), `assets/js`, `assets/css/app.css`, `tests/run.php`, `setup.php` (Installationsassistent), `docs`.
+- Schema: `Schema::migrate`, lazy, aktuell VERSION 15 (seit 3.0.0 unverändert). Einstellungen: `Settings` (DEFAULTS, Whitelist `KEYS` in `SettingsController`).
+- PDF: FPDF, `PdfService::build`, Layout über `DocTemplate` (JSON-Config je Vorlage, `sanitize`, `PdfService::$forceConfig` für die Vorschau).
+- Wichtige Dienste: `FollowUpService`, `CustomerDuplicates`, `VersionGuard`, `ClipStore`, `UrlImporter`, `AiService`, `TodoService`, `Notifier`.
+- Frontend: Tailwind 4 (Browser-Build), Designsystem in `app/views/partials/head.php` und `assets/css/app.css`; Dunkelmodus über `html.dark` mit Variablen (`bg-surface` statt `bg-white`). Boxicons: `.bx` ist `inline-block` ausserhalb der Layer, Icons daher per Klasse umschalten (`.ico-light`/`.ico-dark`), nicht mit `hidden`.
+- JS: `app.js` (Modale, Dropdowns, Rückgängig-Leiste, Inline-Bearbeitung, Navigation anpassen), `palette.js`, `draft.js`, `offer-editor.js`, `version-guard.js`, `customer-dup.js`, `clip.js`, `doc-template.js`.
+
+## Stand der Funktionen
+- 3.0.0: neue Oberfläche (Kopfleiste, Brotkrumen, Dunkelmodus, Dichte, Tab-Leiste am Handy).
+- 3.1.0: Nachfassen, Statuswechsel in Listen, Rückgängig (`data-undo`, 6 s), Inline-Bearbeitung (Kundenkontakt), Duplikate mit Zusammenführen, Speicherstatus und Konfliktwarnung (Kunden, Dokumentvorlagen), Lesezeichen und «Aus Zwischenablage», Navigation anpassen (Favoriten/Ausblenden, pro Browser in localStorage), erweiterte PDF-Vorlagen (Bezeichnung, Spalten/Bilder/Beschreibungen, Kundennummer, UID, Grussformel).
+- Nicht im Browser geprüft: Versand der Nachfass-Mail, Konfliktbanner bei gleichzeitiger Änderung, Speicherstatus-Chip.
+
+## Befehle
+- Tests (ohne Datenbank): `php tests/run.php` (178 bestanden).
+- Entwicklung lokal: MariaDB, DB `offerten`; `PHP_CLI_SERVER_WORKERS=4 php -S localhost:8080 -t . router.php`. Für KI-Tests ein Mock-Gateway und in `app/config.php` `'ai' => ['allow_private' => true]`.
+- Vor Test-Logins `delete from rate_limits` in der Datenbank leeren.
+
+## Release
+1. `APP_VERSION` in `app/bootstrap.php` **und** `setup.php` erhöhen; `CHANGELOG.md` mit `## x.y.z – Datum` (Unterabschnitte Neu/Verbessert/Behoben/Hinweis); Tests laufen lassen; committen.
+2. ZIP bauen: `git archive HEAD | tar -x -C /tmp/zb/offerten; (cd /tmp/zb && zip -qr vylarisoffers.zip offerten)`.
+3. Pushen, dann Tag `vx.y.z` pushen. `.github/workflows/release.yml` prüft Versionen, CHANGELOG und Tests, baut `vylarisoffers.zip` + `.sha256` und legt das GitHub-Release an.
+- Ein Test verlangt einen CHANGELOG-Eintrag zur aktuellen `APP_VERSION`.
