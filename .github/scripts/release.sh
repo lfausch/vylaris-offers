@@ -78,7 +78,7 @@ STABLE_TAG="v$VERSION"
 
 # Stable-Version darf nirgends schon veröffentlicht sein (gilt für alle drei Wege).
 if tag_exists "$STABLE_TAG" || gh release view "$STABLE_TAG" >/dev/null 2>&1; then
-  die "Version $VERSION ist bereits als $STABLE_TAG veröffentlicht. APP_VERSION erhöhen, CHANGELOG.md ergänzen und erneut auf $SRC pushen. Es wurde nichts verändert."
+  die "Version $VERSION ist bereits als $STABLE_TAG veröffentlicht. Auf canary APP_VERSION erhöhen und CHANGELOG.md ergänzen, dann den Weg erneut durchlaufen. Es wurde nichts verändert."
 fi
 
 # --------------------------------------------------------------- Modus-spezifische Prüfungen
