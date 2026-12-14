@@ -2,6 +2,14 @@
 
 Format: pro Version ein Abschnitt `## <Version> – <Datum>` mit Unterabschnitten `### Neu`, `### Verbessert`, `### Behoben`, `### Hinweis`. Einträge sind Aufzählungspunkte; `**fett**` und `` `Code` `` sind erlaubt. Die neueste Version steht oben. Der Inhalt wird Mitarbeitenden beim ersten Anmelden nach einem Update angezeigt.
 
+## 3.1.2 – 2026-12-14
+
+### Neu
+- **Release-Pipeline:** Neue Branch-Struktur `canary` (Entwicklung), `beta` (Beta-Stände) und `main` (Stable) mit drei manuell gestarteten GitHub-Workflows: *Beta-Release* (`canary` → `beta`, Pre-Release `vx.y.z-beta.N`), *Stable-Release* (`beta` → `main`, `vx.y.z`) und *Beta-Bypass* (`canary` → `main`, nur mit Bestätigung). Übernahme per Fast-Forward, Tests vor jeder Veröffentlichung, Release-Notizen mit Quell- und Zielbranch, Commit und Tag. Beschreibung in `docs/RELEASES.md`.
+
+### Hinweis
+- Der bisherige Workflow `release.yml` (Start durch Tag) entfällt. Keine Datenbankänderung, keine Änderung an der Anwendung.
+
 ## 3.1.1 – 2026-12-10
 
 ### Verbessert

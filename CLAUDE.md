@@ -1,6 +1,6 @@
 # CLAUDE.md – VylarisOffers
 
-Kontext für neue Sessions. Stand: Version 3.1.1 (2026-12-10).
+Kontext für neue Sessions. Stand: Version 3.1.2 (2026-12-10).
 
 ## Projekt
 - Deutschsprachiges Offerten-, Auftrags- und Rechnungssystem, PHP 8.3 + MySQL/MariaDB, **ohne Framework**, läuft auf Plesk (Schweiz, MWST, QR-Rechnung).
@@ -38,12 +38,14 @@ Kontext für neue Sessions. Stand: Version 3.1.1 (2026-12-10).
 - Nicht im Browser geprüft: Versand der Nachfass-Mail, Konfliktbanner bei gleichzeitiger Änderung, Speicherstatus-Chip.
 
 ## Befehle
-- Tests (ohne Datenbank): `php tests/run.php` (178 bestanden).
+- Tests (ohne Datenbank): `php tests/run.php` (Anzahl in der Ausgabe).
 - Entwicklung lokal: MariaDB, DB `offerten`; `PHP_CLI_SERVER_WORKERS=4 php -S localhost:8080 -t . router.php`. Für KI-Tests ein Mock-Gateway und in `app/config.php` `'ai' => ['allow_private' => true]`.
 - Vor Test-Logins `delete from rate_limits` in der Datenbank leeren.
 
 ## Release
-1. `APP_VERSION` in `app/bootstrap.php` **und** `setup.php` erhöhen; `CHANGELOG.md` mit `## x.y.z – Datum` (Unterabschnitte Neu/Verbessert/Behoben/Hinweis); Tests laufen lassen; committen.
-2. ZIP bauen: `git archive HEAD | tar -x -C /tmp/zb/offerten; (cd /tmp/zb && zip -qr vylarisoffers.zip offerten)`.
-3. Pushen, dann Tag `vx.y.z` pushen. `.github/workflows/release.yml` prüft Versionen, CHANGELOG und Tests, baut `vylarisoffers.zip` + `.sha256` und legt das GitHub-Release an.
+Branches: `canary` (Entwicklung, hier pushen), `beta` (nur Beta-Stände), `main` (nur Stable). Details: `docs/RELEASES.md`. Kein Release durch Pushes oder Tags; die drei Workflows (`beta-release.yml`, `stable-release.yml`, `beta-bypass.yml`) laufen nur manuell, die Logik steht in `.github/scripts/release.sh`.
+1. Auf `canary`: `APP_VERSION` in `app/bootstrap.php` **und** `setup.php` erhöhen; `CHANGELOG.md` mit `## x.y.z – Datum` (Unterabschnitte Neu/Verbessert/Behoben/Hinweis); Tests laufen lassen; committen und pushen.
+2. **Beta durch Claude:** nur nach einer abgeschlossenen, zusammengehörenden Aufgabe, wenn alle Tests laufen und alles auf `canary` ist. `gh workflow run beta-release.yml --ref main` (optional zuerst `-f dry_run=true`), Lauf mit `gh run watch <id> --exit-status` abwarten, Erfolg mit `gh release view <tag>` bestätigen, erst dann Version und Tag melden. Nicht nach jedem Push oder kleinen Fix.
+3. **Stable:** nur auf ausdrücklichen Auftrag des Nutzers (`stable-release.yml`), nie selbständig nach einem Beta-Release.
+4. **Beta-Bypass:** nur auf ausdrückliche Anweisung oder Freigabe des Nutzers. Vorher klar sagen: `beta` wird übersprungen, `canary` geht direkt produktiv, es entsteht ein regulärer Stable-Release. Start mit `-f confirm=BETA-BYPASS`. Nie als normaler Weg.
 - Ein Test verlangt einen CHANGELOG-Eintrag zur aktuellen `APP_VERSION`.

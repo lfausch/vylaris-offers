@@ -235,6 +235,18 @@ $eq('Admin: Dokumentvorlagen im Menü', str_contains((string) file_get_contents(
 
 $eq('Portal-Verwaltung vorhanden', is_file(APP_DIR . '/views/admin/portal/index.php') && is_file(APP_DIR . '/controllers/PortalAdminController.php'), true);
 
+// Release-Pipeline: nur manuelle Trigger, kein Push/Tag-Trigger
+foreach (['beta-release', 'stable-release', 'beta-bypass'] as $wf) {
+    $y = (string) @file_get_contents(dirname(__DIR__) . "/.github/workflows/$wf.yml");
+    $eq("Workflow $wf vorhanden", $y !== '', true);
+    $eq("Workflow $wf: nur workflow_dispatch", preg_match('/^on:\R\s+workflow_dispatch:/m', $y) === 1 && !preg_match('/^\s+(push|pull_request|schedule|workflow_run|tags):/m', $y), true);
+    $eq("Workflow $wf: Rechte contents write, Concurrency", str_contains($y, 'contents: write') && str_contains($y, 'group: release-pipeline'), true);
+}
+$eq('Release: alter Tag-Workflow entfernt', is_file(dirname(__DIR__) . '/.github/workflows/release.yml'), false);
+$rs = (string) @file_get_contents(dirname(__DIR__) . '/.github/scripts/release.sh');
+$eq('Release-Skript: kein Force-Push', !str_contains($rs, '--force') && !str_contains($rs, 'push -f'), true);
+$eq('Release-Skript: Bypass braucht Bestätigung', str_contains($rs, 'BETA-BYPASS'), true);
+
 // Kein Lizenzsystem (ab 1.8.0)
 $eq('Keine Lizenz-Klasse', class_exists('License'), false);
 $eq('Keine Lizenz-Seite', is_dir(APP_DIR . '/views/admin/license') || is_file(APP_DIR . '/controllers/LicenseController.php'), false);

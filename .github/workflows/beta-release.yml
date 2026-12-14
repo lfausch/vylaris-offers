@@ -1,0 +1,49 @@
+name: Beta-Release
+
+# canary -> beta: veröffentlicht einen Beta-Stand als GitHub Pre-Release (Tag vX.Y.Z-beta.N).
+# Ausschliesslich manueller Start (workflow_dispatch): Actions -> Beta-Release -> Run workflow.
+# Kein Trigger durch Pushes, Tags oder andere Workflows. Logik: .github/scripts/release.sh
+# Doku: docs/RELEASES.md
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version x.y.z (optional, muss APP_VERSION im Code entsprechen; leer = aus dem Code)"
+        required: false
+        type: string
+      dry_run:
+        description: "Testlauf: alles prüfen und bauen, aber nichts veröffentlichen"
+        required: false
+        type: boolean
+        default: false
+
+# Alle Release-Workflows teilen sich eine Warteschlange: nie zwei Release-Vorgänge gleichzeitig.
+concurrency:
+  group: release-pipeline
+  cancel-in-progress: false
+
+permissions:
+  contents: write   # Branch-Update per Fast-Forward, Tag und Release
+
+jobs:
+  release:
+    name: Beta veröffentlichen (canary -> beta)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, pdo_mysql, gd, curl, zip
+
+      - name: Beta veröffentlichen (canary -> beta)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_VERSION: ${{ inputs.version }}
+          DRY_RUN: ${{ inputs.dry_run }}
+
+        run: bash .github/scripts/release.sh beta
