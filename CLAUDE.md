@@ -1,6 +1,6 @@
 # CLAUDE.md – VylarisOffers
 
-Kontext für neue Sessions. Stand: Version 3.1.2 (2026-12-10).
+Kontext für neue Sessions. Stand: Version 3.2.0 (2026-12-10).
 
 ## Projekt
 - Deutschsprachiges Offerten-, Auftrags- und Rechnungssystem, PHP 8.3 + MySQL/MariaDB, **ohne Framework**, läuft auf Plesk (Schweiz, MWST, QR-Rechnung).

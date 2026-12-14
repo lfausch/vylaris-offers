@@ -78,7 +78,7 @@ Strategie:
 - Die Beta-Nummer wird automatisch ermittelt: höchste vorhandene `vX.Y.Z-beta.N` plus 1 (sonst 1).
 - Der Stable-Tag ist `vX.Y.Z`. Existiert er (Tag oder Release), bricht jeder Workflow ab: erst `APP_VERSION` und CHANGELOG erhöhen.
 - Tags und Releases werden nie überschrieben oder ersetzt.
-- Die Update-Funktion der Installationen liest `releases/latest`. GitHub zählt Pre-Releases dort nicht mit, Beta-Releases erreichen die Installationen also nicht.
+- Die Update-Funktion der Installationen kennt zwei Kanäle (Seite *Update* in der Verwaltung, Einstellung `update_channel`). **Stable** (Standard) liest `releases/latest`; GitHub zählt Pre-Releases dort nicht mit. **Beta** liest die Release-Liste und nimmt die höchste Version inklusive Pre-Releases. Eine installierte Beta merkt sich die Installation (`update_installed`, z. B. `3.2.0-beta.1`), damit die Stable-Version `3.2.0` sie später ablöst.
 
 ## Release-Notizen
 

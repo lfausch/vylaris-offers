@@ -2,6 +2,14 @@
 
 Format: pro Version ein Abschnitt `## <Version> – <Datum>` mit Unterabschnitten `### Neu`, `### Verbessert`, `### Behoben`, `### Hinweis`. Einträge sind Aufzählungspunkte; `**fett**` und `` `Code` `` sind erlaubt. Die neueste Version steht oben. Der Inhalt wird Mitarbeitenden beim ersten Anmelden nach einem Update angezeigt.
 
+## 3.2.0 – 2026-12-14
+
+### Neu
+- **Update-Kanal wählbar:** Auf der Update-Seite lässt sich der Kanal einstellen. *Stable* installiert nur reguläre Releases, *Beta* zusätzlich Pre-Releases (Vorabversionen). Eine installierte Beta wird durch ihre Stable-Version abgelöst; ein Wechsel auf Stable stuft nicht zurück. Die automatische Aktualisierung (Cronjob) folgt dem gewählten Kanal.
+
+### Hinweis
+- Keine Datenbankänderung. Standard ist *Stable*; bestehende Installationen ändern ihr Verhalten nicht.
+
 ## 3.1.2 – 2026-12-14
 
 ### Neu

@@ -18,8 +18,16 @@ final class UpdateController
     {
         $user = Auth::requireAdmin();
         $auto = !empty($_POST['update_auto']) ? '1' : '0';
-        Settings::set(['update_auto' => $auto]);
-        Audit::log('update_settings', 'Automatische Updates: ' . ($auto === '1' ? 'ein' : 'aus'), null, null, $user);
+        $channel = ($_POST['update_channel'] ?? 'stable') === 'beta' ? 'beta' : 'stable';
+        $changed = $channel !== UpdateService::channel();
+        Settings::set(['update_auto' => $auto, 'update_channel' => $channel]);
+        Audit::log('update_settings', 'Automatische Updates: ' . ($auto === '1' ? 'ein' : 'aus') . ', Kanal: ' . $channel, null, null, $user);
+        if ($changed) {
+            Settings::set(['update_latest' => '']);
+            $r = UpdateService::check();
+            flash($r['ok'] ? 'success' : 'error', 'Kanal «' . ($channel === 'beta' ? 'Beta' : 'Stable') . '» gewählt. ' . $r['message']);
+            redirect('admin/update');
+        }
         flash('success', 'Gespeichert.');
         redirect('admin/update');
     }

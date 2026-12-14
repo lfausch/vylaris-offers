@@ -69,6 +69,8 @@ final class Settings
         'sso_allowed_domains' => '',
         'sso_required' => '0',
         'update_auto' => '0',
+        'update_channel' => 'stable',
+        'update_installed' => '',
         'update_latest' => '',
         'update_checked_at' => '0',
         'update_last' => '',

@@ -1,6 +1,7 @@
 <?php
 /**
  * Selbst-Update aus GitHub-Releases.
+ * Kanal «stable»: neuestes reguläres Release. Kanal «beta»: neuestes Release inkl. Pre-Releases.
  *
  * Ablauf: neuestes Release lesen → ZIP laden (Asset, sonst Quellcode-ZIP) → Prüfsumme/Version/Pfade prüfen →
  * Sicherung (Datenbank + überschriebene Dateien) → Dateien atomar ersetzen → bei Fehler automatisch zurück.
@@ -46,6 +47,36 @@ final class UpdateService
     public static function isNewer(string $candidate, string $current): bool
     {
         return version_compare($candidate, $current, '>');
+    }
+
+    /** Versionsnummer ohne Pre-Release-Zusatz («3.2.0-beta.1» → «3.2.0»). */
+    public static function baseVersion(string $v): string
+    {
+        return preg_match('/^\d+(?:\.\d+){0,3}/', $v, $m) ? $m[0] : $v;
+    }
+
+    /** Die tatsächlich installierte Ausgabe: bei einem installierten Beta-Stand «3.2.0-beta.1», sonst APP_VERSION. */
+    public static function effectiveVersion(string $app, string $installed): string
+    {
+        return $installed !== '' && str_contains($installed, '-') && self::baseVersion($installed) === $app ? $installed : $app;
+    }
+
+    /** Wählt aus einer Release-Liste die höchste veröffentlichte Version (Beta-Kanal: Pre-Releases und Releases). */
+    public static function pickNewest(array $releases): ?array
+    {
+        $best = null;
+        $bestVer = null;
+        foreach ($releases as $rel) {
+            if (!is_array($rel) || !empty($rel['draft'])) {
+                continue;
+            }
+            $v = self::normalizeVersion((string) ($rel['tag_name'] ?? ''));
+            if ($v !== null && ($bestVer === null || version_compare($v, $bestVer, '>'))) {
+                $best = $rel;
+                $bestVer = $v;
+            }
+        }
+        return $best;
     }
 
     public static function sameMajor(string $a, string $b): bool
@@ -103,6 +134,18 @@ final class UpdateService
         return self::DEFAULT_REPO;   // Quelle ist fest vorgegeben und nicht über die Oberfläche änderbar
     }
 
+    /** Gewählter Update-Kanal: «stable» (Releases) oder «beta» (Pre-Releases und Releases). */
+    public static function channel(): string
+    {
+        return Settings::get('update_channel', 'stable') === 'beta' ? 'beta' : 'stable';
+    }
+
+    /** Aktuell installierte Version inklusive Beta-Zusatz. */
+    public static function current(): string
+    {
+        return self::effectiveVersion(APP_VERSION, (string) Settings::get('update_installed', ''));
+    }
+
     public static function configured(): bool
     {
         return self::repo() !== '';
@@ -132,7 +175,7 @@ final class UpdateService
     public static function available(): bool
     {
         $l = self::latest();
-        return $l !== null && self::configured() && self::isNewer($l['version'], APP_VERSION);
+        return $l !== null && self::configured() && self::isNewer($l['version'], self::current());
     }
 
     public static function badge(): ?string
@@ -220,7 +263,9 @@ final class UpdateService
         if ($repo === '') {
             return ['ok' => false, 'message' => 'Es ist kein GitHub-Repository eingetragen.'];
         }
-        $r = self::http(self::api() . '/repos/' . $repo . '/releases/latest', ['Accept: application/vnd.github+json']);
+        $channel = self::channel();
+        $path = $channel === 'beta' ? '/releases?per_page=30' : '/releases/latest';
+        $r = self::http(self::api() . '/repos/' . $repo . $path, ['Accept: application/vnd.github+json']);
         Settings::set(['update_checked_at' => (string) time()]);
         if ($r['error'] !== null || $r['status'] === 0) {
             return ['ok' => false, 'message' => 'GitHub nicht erreichbar: ' . ($r['error'] ?? 'unbekannter Fehler')];
@@ -234,6 +279,12 @@ final class UpdateService
                 : 'Zugriff verweigert – das Zugriffs-Token ist ungültig, abgelaufen oder hat keine Leserechte (Contents: Read).'];
         }
         $j = json_decode($r['body'], true);
+        if ($channel === 'beta' && $r['status'] === 200 && is_array($j)) {
+            $j = self::pickNewest($j);
+            if ($j === null) {
+                return ['ok' => false, 'message' => 'Im Beta-Kanal wurde noch kein Release gefunden.'];
+            }
+        }
         if ($r['status'] !== 200 || !is_array($j)) {
             return ['ok' => false, 'message' => 'Unerwartete Antwort von GitHub (HTTP ' . $r['status'] . ').'];
         }
@@ -259,14 +310,14 @@ final class UpdateService
         }
         $info = [
             'tag' => (string) $j['tag_name'], 'version' => $ver, 'name' => (string) ($j['name'] ?? ''), 'notes' => mb_substr((string) ($j['body'] ?? ''), 0, 6000),
-            'published' => (string) ($j['published_at'] ?? ''), 'url' => (string) ($j['html_url'] ?? ''),
+            'prerelease' => !empty($j['prerelease']), 'channel' => $channel, 'published' => (string) ($j['published_at'] ?? ''), 'url' => (string) ($j['html_url'] ?? ''),
             'zip_url' => $zip['url'] ?? (string) ($j['zipball_url'] ?? ''), 'zip_asset' => $zip !== null, 'zip_name' => $zip['name'] ?? '', 'sha_url' => $sha,
             'repo' => $repo, 'checked' => time(),
         ];
         Settings::set(['update_latest' => json_encode($info, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)]);
-        return ['ok' => true, 'message' => self::isNewer($ver, APP_VERSION)
-            ? 'Neue Version ' . $ver . ' verfügbar (installiert: ' . APP_VERSION . ').'
-            : 'Sie verwenden die aktuelle Version (' . APP_VERSION . ').'];
+        return ['ok' => true, 'message' => self::isNewer($ver, self::current())
+            ? 'Neue Version ' . $ver . ' verfügbar (installiert: ' . self::current() . ').'
+            : 'Sie verwenden die aktuelle Version (' . self::current() . ').'];
     }
 
     public static function checkIfDue(): void
@@ -304,7 +355,7 @@ final class UpdateService
                 return $c;
             }
             $info = self::latest();
-            if ($info === null || !self::isNewer($info['version'], APP_VERSION)) {
+            if ($info === null || !self::isNewer($info['version'], self::current())) {
                 return ['ok' => false, 'message' => 'Es ist keine neuere Version verfügbar.'];
             }
             $tmp = self::dir() . '/dl-' . bin2hex(random_bytes(6)) . '.zip';
@@ -364,7 +415,7 @@ final class UpdateService
         }
         $boot = $zip->getFromName($prefix . 'app/bootstrap.php');
         $zipVer = self::versionInBootstrap((string) $boot);
-        if ($zipVer === null || $zipVer !== $expectVersion) {
+        if ($zipVer === null || $zipVer !== self::baseVersion($expectVersion)) {
             $zip->close();
             return ['ok' => false, 'message' => 'Die Version im Archiv (' . ($zipVer ?? '?') . ') passt nicht zum Release «' . $expectVersion . '». In app/bootstrap.php APP_VERSION anpassen und das Release neu erstellen.'];
         }
@@ -464,7 +515,8 @@ final class UpdateService
             @opcache_reset();
         }
         self::prune();
-        Settings::set(['update_last' => json_encode(['from' => APP_VERSION, 'to' => $expectVersion, 'at' => time(), 'by' => $by, 'files' => count($written)]), 'update_error' => '']);
+        $from = self::current();
+        Settings::set(['update_last' => json_encode(['from' => $from, 'to' => $expectVersion, 'at' => time(), 'by' => $by, 'files' => count($written)]), 'update_error' => '', 'update_installed' => str_contains($expectVersion, '-') ? $expectVersion : '']);
         return ['ok' => true, 'message' => 'Version ' . $expectVersion . ' wurde installiert (' . count($written) . ' Dateien).', 'version' => $expectVersion];
     }
 
@@ -528,7 +580,7 @@ final class UpdateService
         if (!self::restore($b['file'])) {
             return ['ok' => false, 'message' => 'Wiederherstellung unvollständig – Dateirechte prüfen.'];
         }
-        Settings::set(['update_last' => json_encode(['from' => APP_VERSION, 'to' => $b['version'], 'at' => time(), 'by' => $by, 'rollback' => true])]);
+        Settings::set(['update_last' => json_encode(['from' => self::current(), 'to' => $b['version'], 'at' => time(), 'by' => $by, 'rollback' => true]), 'update_installed' => '']);
         return ['ok' => true, 'message' => 'Programmdateien der Version ' . $b['version'] . ' wurden wiederhergestellt. Die Datenbank bleibt unverändert (Neuere Tabellenspalten schaden älteren Versionen nicht).'];
     }
 
@@ -561,7 +613,7 @@ final class UpdateService
         }
         if (!self::available()) {
             Settings::set(['update_error' => '']);
-            return 'Update: aktuell (' . APP_VERSION . ')';
+            return 'Update: aktuell (' . self::current() . ')';
         }
         $l = self::latest();
         if (Settings::get('update_auto', '0') !== '1') {
