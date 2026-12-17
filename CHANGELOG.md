@@ -2,6 +2,15 @@
 
 Format: pro Version ein Abschnitt `## <Version> – <Datum>` mit Unterabschnitten `### Neu`, `### Verbessert`, `### Behoben`, `### Hinweis`. Einträge sind Aufzählungspunkte; `**fett**` und `` `Code` `` sind erlaubt. Die neueste Version steht oben. Der Inhalt wird Mitarbeitenden beim ersten Anmelden nach einem Update angezeigt.
 
+## 3.2.1 – 2026-12-17
+
+### Verbessert
+- **Update-Seite neu gestaltet:** Statuskarte mit installierter und neuester Version, Kanal und letzter Prüfung, dazu «Neu in Version x» mit den Release-Notizen der verfügbaren Version (Vorabversionen sind gekennzeichnet), das Änderungsprotokoll der installierten Version direkt auf der Seite, eine Systemprüfung (PHP, Erweiterung «zip», Update-Quelle) und die Einstellungen für Kanal und Automatik.
+- Das Änderungsprotokoll stellt *kursive* Hervorhebungen jetzt korrekt dar. Die Seitenleiste zeigt bei einer installierten Beta die volle Version, z. B. 3.3.0-beta.1.
+
+### Hinweis
+- Keine Datenbankänderung.
+
 ## 3.2.0 – 2026-12-14
 
 ### Neu

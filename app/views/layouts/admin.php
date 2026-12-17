@@ -136,7 +136,7 @@ $tab = static fn (string $href, string $label, string $icon, bool $on, int $n = 
     </div>
   </nav>
   <?php if (Pwa::enabled()): ?><button type="button" hidden data-pwa-install class="mx-4 mb-2 inline-flex items-center justify-center gap-2 rounded-lg bg-brand-50 px-3 py-2 text-xs font-semibold text-brand-700 transition hover:bg-brand-100"><i class="bx bx-download text-base"></i>App installieren</button><?php endif; ?>
-  <p class="shrink-0 px-5 pb-1.5 pt-1 text-left text-[11px] text-slate-400"><a href="<?= e(url('admin/changelog')) ?>" class="hover:text-slate-600" data-tip="Änderungsprotokoll">Version <?= e(APP_VERSION) ?></a></p>
+  <p class="shrink-0 px-5 pb-1.5 pt-1 text-left text-[11px] text-slate-400"><a href="<?= e(url('admin/changelog')) ?>" class="hover:text-slate-600" data-tip="Änderungsprotokoll">Version <?= e(UpdateService::current()) ?></a></p>
 </aside>
 
 <div class="app-main">

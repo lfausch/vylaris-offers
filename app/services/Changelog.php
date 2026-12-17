@@ -82,8 +82,61 @@ final class Changelog
     {
         $h = e($text);
         $h = preg_replace('/\*\*(.+?)\*\*/u', '<strong class="font-semibold text-slate-900">$1</strong>', $h);
+        $h = preg_replace('/(?<![*\w])\*([^*\n]+?)\*(?![*\w])/u', '<em>$1</em>', (string) $h);
         $h = preg_replace('/`([^`]+)`/u', '<code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-[12px] text-slate-700">$1</code>', (string) $h);
         return (string) $h;
+    }
+
+    /**
+     * Release-Notizen eines GitHub-Releases (Markdown aus dem Release-Workflow) als sicheres HTML.
+     * Tabelle und Commit-Liste werden weggelassen; Abschnitte, Aufzählungen, Hinweise und Breaking Changes bleiben.
+     */
+    public static function notesHtml(string $md): string
+    {
+        $tones = ['emerald' => 'bg-emerald-50 text-emerald-600', 'sky' => 'bg-sky-50 text-sky-600', 'amber' => 'bg-amber-50 text-amber-600', 'rose' => 'bg-rose-50 text-rose-600', 'slate' => 'bg-slate-100 text-slate-500'];
+        $out = '';
+        $open = false;
+        $skip = false;
+        $close = static function () use (&$out, &$open): void {
+            if ($open) {
+                $out .= '</ul>';
+                $open = false;
+            }
+        };
+        foreach (preg_split('/\R/', $md) ?: [] as $line) {
+            $t = trim($line);
+            if ($t === '' || str_starts_with($t, '|')) {
+                continue;
+            }
+            if (preg_match('/^>\s?(.*)$/u', $t, $m)) {
+                $close();
+                $out .= '<p class="mt-3 flex items-start gap-2 rounded-xl bg-amber-50 px-3.5 py-2.5 text-sm text-amber-800 ring-1 ring-amber-200"><i class="bx bx-info-circle mt-0.5"></i><span>' . self::inline($m[1]) . '</span></p>';
+                continue;
+            }
+            if (preg_match('/^(#{2,3})\s+(.+)$/u', $t, $m)) {
+                $close();
+                $title = trim($m[2]);
+                $skip = str_starts_with($title, 'Commits seit');
+                if ($skip || ($m[1] === '##' && str_starts_with($title, 'Änderungen in'))) {
+                    continue;
+                }
+                [$icon, $tone] = self::style($title === 'Breaking Changes' ? 'hinweis' : $title);
+                $out .= '<p class="mt-4 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-500"><span class="grid size-6 place-items-center rounded-lg ' . $tones[$tone] . '"><i class="bx ' . $icon . ' text-sm"></i></span>' . e($title) . '</p>';
+                continue;
+            }
+            if ($skip) {
+                continue;
+            }
+            if (preg_match('/^[-*]\s+(.+)$/u', $t, $m)) {
+                if (!$open) {
+                    $out .= '<ul class="mt-2 space-y-1.5 pl-8 text-sm leading-relaxed text-slate-600">';
+                    $open = true;
+                }
+                $out .= '<li class="list-disc marker:text-slate-300">' . self::inline($m[1]) . '</li>';
+            }
+        }
+        $close();
+        return $out;
     }
 
     /** Icon und Farbe je Abschnittstitel. */

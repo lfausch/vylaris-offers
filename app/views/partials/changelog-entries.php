@@ -6,7 +6,7 @@ foreach ($entries as $i => $en): ?>
     <div class="flex items-baseline gap-3">
       <h3 class="text-base font-semibold text-slate-900">Version <?= e($en['version']) ?></h3>
       <?php if ($en['date'] !== ''): ?><span class="text-xs text-slate-400"><?= e($en['date']) ?></span><?php endif; ?>
-      <?php if ($en['version'] === APP_VERSION): ?><span class="badge badge-brand">Installiert</span><?php endif; ?>
+      <?php if ($en["version"] === APP_VERSION): ?><span class="badge badge-brand">Installiert</span><?php endif; ?>
     </div>
     <?php foreach ($en['sections'] as $title => $items): [$icon, $tone] = Changelog::style((string) $title); ?>
       <div class="mt-4">
