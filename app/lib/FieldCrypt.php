@@ -10,7 +10,7 @@ declare(strict_types=1);
 
 final class FieldCrypt
 {
-    public const MODES = ['off', 'standard', 'maximum'];
+    public const MODES = ['minimal', 'standard', 'maximum'];
 
     /** Standard: Tabelle => Spalten mit Notizen (Freitext, personenbezogen). */
     public const COLUMNS_STANDARD = [
@@ -34,15 +34,19 @@ final class FieldCrypt
         return array_merge_recursive(self::COLUMNS_STANDARD, self::COLUMNS_EXTENDED);
     }
 
-    /** Aktiver Modus: off | standard | maximum. Ältere Installationen: data_encryption = 0 entspricht «off». */
+    /** Aktiver Modus: minimal | standard | maximum. Ältere Installationen: «off» bzw. data_encryption = 0 entspricht «minimal».
+     *  Hochsensible Geheimnisse (Zugangsdaten, 2FA-, Webhook- und Monitoring-Geheimnisse) sind in jedem Modus verschlüsselt, Passwörter und Token gehasht. */
     public static function mode(): string
     {
         try {
             $m = (string) Settings::get('security_mode', '');
+            if ($m === 'off') {
+                return 'minimal'; // bis 3.4 «Aus»
+            }
             if (in_array($m, self::MODES, true)) {
                 return $m;
             }
-            return Settings::get('data_encryption', '1') === '0' ? 'off' : 'standard';
+            return Settings::get('data_encryption', '1') === '0' ? 'minimal' : 'standard';
         } catch (Throwable) {
             return 'standard';
         }
@@ -59,7 +63,7 @@ final class FieldCrypt
 
     public static function enabled(): bool
     {
-        return self::mode() !== 'off' && strlen((string) app_config('app.key', '')) >= 32;
+        return self::mode() !== 'minimal' && strlen((string) app_config('app.key', '')) >= 32;
     }
 
     public static function columnNames(): array

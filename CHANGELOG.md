@@ -2,6 +2,17 @@
 
 Format: pro Version ein Abschnitt `## <Version> – <Datum>` mit Unterabschnitten `### Neu`, `### Verbessert`, `### Behoben`, `### Hinweis`. Einträge sind Aufzählungspunkte; `**fett**` und `` `Code` `` sind erlaubt. Die neueste Version steht oben. Der Inhalt wird Mitarbeitenden beim ersten Anmelden nach einem Update angezeigt.
 
+## 3.5.0 – 2026-12-21
+
+### Neu
+- **Modus «Minimal» statt «Aus»:** Notizen, IBAN, Anhänge und Personendaten liegen im Klartext, aber die hochsensiblen Geheimnisse bleiben in jedem Modus geschützt. Der Moduswechsel wandelt Daten wie bisher in beide Richtungen um.
+- **Immer geschützt (alle Modi):** Passwörter und Wiederherstellungscodes als Hash, API-Token sowie Anmelde- und Einmalcodes als SHA-256-Hash (nicht umkehrbar), SMTP-Passwort, Mollie-, Stripe-, KI- und SSO-Schlüssel, 2FA-Geheimnisse und Webhook-Secrets mit AES-256-GCM. Neu verschlüsselt: das **Monitoring-Token**; ein bestehendes Klartext-Token wird beim ersten Laden automatisch und nach Kontrolle umgewandelt.
+- Die Seite Einstellungen → Sicherheit listet diese immer geschützten Daten auf.
+
+### Hinweis
+- Eine frühere Auswahl «Aus» gilt automatisch als «Minimal». Keine Datenbankänderung.
+- API-Token bleiben bewusst Hashes: Sie müssen nie im Klartext gelesen werden, ein Hash ist daher sicherer als eine umkehrbare Verschlüsselung.
+
 ## 3.4.0 – 2026-12-21
 
 ### Neu

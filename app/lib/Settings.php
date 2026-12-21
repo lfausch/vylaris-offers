@@ -8,6 +8,8 @@ final class Settings
     private const ENCRYPTED = ['sso_client_secret', 'smtp_pass', 'mollie_api_key', 'stripe_secret_key', 'stripe_webhook_secret', 'ai_api_key'];
     /** Zusätzlich verschlüsselt (ab 3.3.0); Klartext-Altwerte werden weiter gelesen und nachträglich verschlüsselt. */
     public const ENCRYPTED_TOLERANT = ['invoice_iban'];
+    /** In jedem Sicherheitsmodus verschlüsselt (ab 3.5.0); Klartext-Altwerte werden beim ersten Laden verschlüsselt. */
+    public const ENCRYPTED_ALWAYS_TOLERANT = ['health_token'];
 
     public const DEFAULTS = [
         'company_name' => 'Meine Firma',
@@ -115,13 +117,32 @@ final class Settings
                 $val = (string) $row['value'];
                 if (in_array($row['key'], self::ENCRYPTED, true) && $val !== '') {
                     $val = Crypto::decrypt($val) ?? '';
-                } elseif (in_array($row['key'], self::ENCRYPTED_TOLERANT, true) && $val !== '') {
-                    $val = Crypto::decryptOrKeep($val);
+                } elseif ($val !== '' && (in_array($row['key'], self::ENCRYPTED_TOLERANT, true) || in_array($row['key'], self::ENCRYPTED_ALWAYS_TOLERANT, true))) {
+                    $plain = Crypto::decryptOrKeep($val);
+                    if ($plain === $val && in_array($row['key'], self::ENCRYPTED_ALWAYS_TOLERANT, true)) {
+                        self::protectLegacy((string) $row['key'], $val);
+                    }
+                    $val = $plain;
                 }
                 self::$cache[$row['key']] = $val;
             }
         }
         return self::$cache;
+    }
+
+    /** Verschlüsselt einen Klartext-Altwert (hochsensibel) einmalig, nach Rundlauf-Kontrolle. Fehler bleiben folgenlos. */
+    private static function protectLegacy(string $key, string $plain): void
+    {
+        try {
+            if (strlen((string) app_config('app.key', '')) < 32) {
+                return;
+            }
+            $enc = Crypto::encrypt($plain);
+            if (Crypto::decrypt($enc) === $plain) {
+                DB::exec('UPDATE settings SET `value` = ? WHERE `key` = ? AND `value` = ?', [$enc, $key, $plain]);
+            }
+        } catch (Throwable) {
+        }
     }
 
     public static function get(string $key, mixed $default = null): mixed
@@ -140,6 +161,8 @@ final class Settings
         foreach ($values as $key => $val) {
             $val = (string) $val;
             if (in_array($key, self::ENCRYPTED, true) && $val !== '') {
+                $val = Crypto::encrypt($val);
+            } elseif (in_array($key, self::ENCRYPTED_ALWAYS_TOLERANT, true) && $val !== '' && !Crypto::isEncrypted($val)) {
                 $val = Crypto::encrypt($val);
             } elseif (in_array($key, self::ENCRYPTED_TOLERANT, true) && $val !== '' && FieldCrypt::enabled() && !Crypto::isEncrypted($val)) {
                 $val = Crypto::encrypt($val);

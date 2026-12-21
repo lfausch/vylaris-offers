@@ -33,7 +33,7 @@ final class EncryptionController
             redirect('admin/settings?tab=security');
         }
         @set_time_limit(60);
-        Settings::set(['security_mode' => $mode, 'data_encryption' => $mode === 'off' ? '0' : '1', 'encryption_started' => '1', 'encryption_backup_done' => '']);
+        Settings::set(['security_mode' => $mode, 'data_encryption' => $mode === 'minimal' ? '0' : '1', 'encryption_started' => '1', 'encryption_backup_done' => '']);
         $r = DataEncryption::run(25, true);
         if (!DataEncryption::status()['all_done']) {
             Settings::set(['encryption_auto' => '1']);

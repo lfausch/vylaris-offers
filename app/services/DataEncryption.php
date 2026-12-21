@@ -2,7 +2,7 @@
 /**
  * Umwandlung gespeicherter Daten auf den gewählten Sicherheitsmodus (off | standard | maximum), in beide Richtungen.
  *
- *  - off:      alles wird entschlüsselt (Klartext wie vor 3.3.0).
+ *  - minimal:  nur hochsensible Geheimnisse (immer verschlüsselt); Notizen, IBAN und Dateien werden entschlüsselt.
  *  - standard: Notizen, IBAN, Anhänge und Unterschriften verschlüsselt.
  *  - maximum:  zusätzlich Telefon, Adressen, Kundenstamm-Schnappschüsse, Portal-Nachrichten usw. (siehe FieldCrypt).
  *
@@ -17,7 +17,7 @@ declare(strict_types=1);
 
 final class DataEncryption
 {
-    public const LABELS = ['off' => 'Aus', 'standard' => 'Standard', 'maximum' => 'Maximum'];
+    public const LABELS = ['minimal' => 'Minimal', 'standard' => 'Standard', 'maximum' => 'Maximum'];
 
     public static function keyOk(): bool
     {
@@ -65,9 +65,9 @@ final class DataEncryption
             $areas[] = [$label, $d, $t];
         }
         $iban = (string) (DB::run("SELECT `value` FROM settings WHERE `key` = 'invoice_iban'")->fetchColumn() ?: '');
-        $areas[] = ['Bankverbindung (IBAN)', $iban === '' ? 0 : ((Crypto::isEncrypted($iban) === ($mode !== 'off')) ? 1 : 0), $iban === '' ? 0 : 1];
+        $areas[] = ['Bankverbindung (IBAN)', $iban === '' ? 0 : ((Crypto::isEncrypted($iban) === ($mode !== 'minimal')) ? 1 : 0), $iban === '' ? 0 : 1];
         [$ft, $fd] = self::fileCounts();
-        $areas[] = ['Anhänge und Unterschriften', $mode === 'off' ? $ft - $fd : $fd, $ft];
+        $areas[] = ['Anhänge und Unterschriften', $mode === 'minimal' ? $ft - $fd : $fd, $ft];
         $all = true;
         foreach ($areas as [, $d, $t]) {
             $all = $all && $d === $t;
@@ -135,7 +135,7 @@ final class DataEncryption
             }
         }
         Settings::set(['encryption_key_fp' => Crypto::fingerprint()]);
-        $encrypt = $mode !== 'off';
+        $encrypt = $mode !== 'minimal';
 
         // IBAN
         $iban = (string) (DB::run("SELECT `value` FROM settings WHERE `key` = 'invoice_iban'")->fetchColumn() ?: '');
@@ -242,8 +242,8 @@ final class DataEncryption
         if (!$auto && Settings::get('encryption_started', '') !== '1') {
             return 'Datenverschlüsselung: Umwandlung nicht gestartet';
         }
-        if (!$auto && $mode === 'off') {
-            return 'Datenverschlüsselung: Modus Aus';
+        if (!$auto && $mode === 'minimal') {
+            return 'Datenverschlüsselung: Modus Minimal';
         }
         if (!$auto && self::status()['all_done']) {
             return 'Datenverschlüsselung: Modus ' . self::LABELS[$mode] . ', alles aktuell';

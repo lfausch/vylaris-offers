@@ -183,7 +183,7 @@ Seitenkopf: `partials/page-header.php` (Zurück-Link, Titel, Untertitel, Aktione
 ---
 
 ### Sicherheitsmodi (ab 3.4)
-Einstellungen → Reiter «Sicherheit»: drei Auswahlkarten (Aus `bx-lock-open-alt`, Standard `bx-lock-alt`, Maximum `bx-shield-quarter`) mit Radio-Auswahl, aktive Karte in Markentönung; darunter Fortschrittsbalken je Bereich. Keine Klick-Animationen.
+Einstellungen → Reiter «Sicherheit»: drei Auswahlkarten (Minimal `bx-lock-open-alt`, Standard `bx-lock-alt`, Maximum `bx-shield-quarter`) mit Radio-Auswahl, aktive Karte in Markentönung; darunter Fortschrittsbalken je Bereich. Keine Klick-Animationen.
 
 ## 5. Layouts und Seitentypen
 

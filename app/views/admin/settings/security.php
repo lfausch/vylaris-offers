@@ -8,7 +8,7 @@ $backup = (string) Settings::get('encryption_backup_done', '');
 $auto = Settings::get('encryption_auto', '') === '1';
 $pct = static fn(int $d, int $t): int => $t > 0 ? (int) floor($d * 100 / $t) : 100;
 $modes = [
-    'off' => ['Aus', 'bx-lock-open-alt', 'Keine Verschlüsselung. Alle Daten liegen im Klartext in Datenbank und Dateien. Bereits verschlüsselte Daten werden beim Umstellen vollständig entschlüsselt.', 'Für Tests und Umgebungen, in denen der Hoster die Daten bereits schützt.'],
+    'minimal' => ['Minimal', 'bx-lock-open-alt', 'Nur die hochsensiblen Geheimnisse sind geschützt (siehe unten, in jedem Modus). Notizen, IBAN, Anhänge und Personendaten liegen im Klartext; bereits verschlüsselte Daten werden beim Umstellen entschlüsselt.', 'Schnellster Betrieb, wenn der Hoster Datenbank und Dateien bereits schützt.'],
     'standard' => ['Standard', 'bx-lock-alt', 'Verschlüsselt Notizen (Kunden, Aufträge, Kundenbemerkungen), die IBAN sowie alle Anhänge und Unterschriften mit AES-256-GCM. Suche, Filter und Listen funktionieren unverändert.', 'Empfohlen: guter Schutz bei vollem Funktionsumfang.'],
     'maximum' => ['Maximum', 'bx-shield-quarter', 'Zusätzlich verschlüsselt: Telefon, Mobil, Website, UID und Adresszusatz der Kunden, Kundendaten und Lieferadressen in Offerten und Rechnungen, Unterzeichner, Lieferdaten und Zugangsinfos der Aufträge, Zahlungsnotizen und alle Portal-Nachrichten.', 'Höchster Schutz. Nur die für Anmeldung, Suche und Sortierung nötigen Felder (E-Mail, Name, Nummern, Titel, Beträge) bleiben lesbar.'],
 ];
@@ -34,6 +34,17 @@ $modes = [
       <?php if (!$status['all_done']): ?><button class="btn btn-secondary" name="resume" value="1" <?= $problem ? 'disabled' : '' ?>><i class="bx bx-play"></i> Umwandlung fortsetzen</button><?php endif; ?>
     </div>
   </form>
+</section>
+
+<section class="reveal card mt-6 max-w-4xl p-5 sm:p-6">
+  <h2 class="text-sm font-semibold text-slate-900"><i class="bx bx-key align-middle text-slate-400"></i> In jedem Modus geschützt</h2>
+  <p class="mt-1 text-sm text-slate-500">Hochsensible Daten sind unabhängig vom gewählten Modus immer geschützt:</p>
+  <ul class="mt-3 grid gap-2 text-sm text-slate-600 sm:grid-cols-2">
+    <li><i class="bx bx-check align-middle text-emerald-600"></i> <strong>Passwörter</strong> und Wiederherstellungscodes: nur als Hash gespeichert</li>
+    <li><i class="bx bx-check align-middle text-emerald-600"></i> <strong>API-Token</strong>, Anmelde- und Einmalcodes: nur als SHA-256-Hash (nicht umkehrbar, sicherer als Verschlüsselung)</li>
+    <li><i class="bx bx-check align-middle text-emerald-600"></i> <strong>Zugangsdaten und Schlüssel:</strong> SMTP-Passwort, Mollie, Stripe, KI-Schlüssel, SSO-Secret (AES-256-GCM)</li>
+    <li><i class="bx bx-check align-middle text-emerald-600"></i> <strong>2FA-Geheimnisse</strong>, Webhook-Secrets und Monitoring-Token (AES-256-GCM)</li>
+  </ul>
 </section>
 
 <section class="reveal card mt-6 max-w-4xl p-5 sm:p-6">
