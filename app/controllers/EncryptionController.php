@@ -1,51 +1,45 @@
 <?php
 declare(strict_types=1);
 
-/** Verschlüsselung gespeicherter Daten (Notizen, IBAN, Anhänge, Unterschriften). Nur Administratoren. */
+/** Sicherheitsmodi (Verschlüsselung gespeicherter Daten). Nur Administratoren; die Oberfläche liegt in Einstellungen → Sicherheit. */
 final class EncryptionController
 {
     public function index(): void
     {
         Auth::requireAdmin();
-        view('admin/encryption/index', [
-            'status' => DataEncryption::status(),
-            'problem' => DataEncryption::keyProblem(),
-            'enabled' => FieldCrypt::enabled(),
-            'fingerprint' => DataEncryption::keyOk() ? Crypto::fingerprint() : '',
-            'backup' => (string) Settings::get('encryption_backup_done', ''),
-            'auto' => Settings::get('encryption_auto', '') === '1',
-        ]);
+        redirect('admin/settings?tab=security');
     }
 
-    public function start(): void
+    /** Modus wählen und bestehende Daten umwandeln. */
+    public function mode(): void
     {
         $user = Auth::requireAdmin();
+        $mode = (string) ($_POST['security_mode'] ?? '');
+        if (!in_array($mode, FieldCrypt::MODES, true)) {
+            flash('error', 'Ungültiger Sicherheitsmodus.');
+            redirect('admin/settings?tab=security');
+        }
+        $current = FieldCrypt::mode();
+        if ($mode === $current && empty($_POST['resume'])) {
+            flash('success', 'Der Modus «' . DataEncryption::LABELS[$mode] . '» ist bereits aktiv.');
+            redirect('admin/settings?tab=security');
+        }
         if (empty($_POST['confirm_key'])) {
-            flash('error', 'Bitte bestätigen Sie, dass der App-Schlüssel gesichert ist.');
-            redirect('admin/encryption');
+            flash('error', 'Bitte bestätigen Sie das Kästchen zum Sichern des App-Schlüssels.');
+            redirect('admin/settings?tab=security');
+        }
+        if ($p = DataEncryption::keyProblem()) {
+            flash('error', $p);
+            redirect('admin/settings?tab=security');
         }
         @set_time_limit(60);
+        Settings::set(['security_mode' => $mode, 'data_encryption' => $mode === 'off' ? '0' : '1', 'encryption_started' => '1', 'encryption_backup_done' => '']);
         $r = DataEncryption::run(25, true);
-        if (!$r['ok'] || !DataEncryption::status()['all_done']) {
+        if (!DataEncryption::status()['all_done']) {
             Settings::set(['encryption_auto' => '1']);
         }
-        Audit::log('encryption_start', $r['message'], null, null, $user);
-        $msg = $r['message'] . ' (Felder: ' . $r['rows'] . ', Dateien: ' . $r['files'] . ', Einstellungen: ' . $r['settings'] . ')';
-        flash($r['ok'] ? 'success' : 'error', $msg);
-        redirect('admin/encryption');
-    }
-
-    public function toggle(): void
-    {
-        $user = Auth::requireAdmin();
-        $on = !empty($_POST['data_encryption']);
-        if ($on && ($p = DataEncryption::keyProblem())) {
-            flash('error', $p);
-            redirect('admin/encryption');
-        }
-        Settings::set(['data_encryption' => $on ? '1' : '0']);
-        Audit::log('encryption_toggle', 'Verschlüsselung neuer Daten: ' . ($on ? 'ein' : 'aus'), null, null, $user);
-        flash('success', 'Gespeichert. Bereits verschlüsselte Daten bleiben lesbar.');
-        redirect('admin/encryption');
+        Audit::log('security_mode', 'Sicherheitsmodus: ' . DataEncryption::LABELS[$current] . ' → ' . DataEncryption::LABELS[$mode] . '. ' . $r['message'], null, null, $user);
+        flash($r['ok'] ? 'success' : 'error', 'Modus «' . DataEncryption::LABELS[$mode] . '» gewählt. ' . $r['message'] . ' (Felder: ' . $r['rows'] . ', Dateien: ' . $r['files'] . ', Einstellungen: ' . $r['settings'] . ')');
+        redirect('admin/settings?tab=security');
     }
 }

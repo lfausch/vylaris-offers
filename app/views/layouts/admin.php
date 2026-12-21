@@ -47,7 +47,6 @@ if ($isAdmin) {
     $groups[] = ['system', 'System', 'bx-cog', false, [
         ['admin/settings', 'Einstellungen', 'bx-slider-alt', null],
         ['admin/update', 'Update', 'bx-cloud-download', UpdateService::badge() ?: null],
-        ['admin/encryption', 'Verschlüsselung', 'bx-lock-alt', null],
         ['admin/health', 'Systemstatus', 'bx-pulse', HealthService::badge() ?: null],
         ['admin/mail-log', 'E-Mail-Protokoll', 'bx-envelope', null],
         ['admin/audit', 'Audit-Log', 'bx-shield-quarter', null],

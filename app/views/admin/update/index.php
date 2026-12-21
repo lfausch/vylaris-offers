@@ -147,7 +147,7 @@ include APP_DIR . '/views/partials/page-header.php';
     <section class="reveal card p-5 sm:p-6 text-sm text-slate-600">
       <h2 class="text-sm font-semibold text-slate-900"><i class="bx bx-shield-quarter align-middle text-slate-400"></i> Sicherheit</h2>
       <p class="mt-2 text-xs leading-relaxed">Wer Zugriff auf das Repository oder das Release hat, kann Programmcode einspielen. Schützen Sie das GitHub-Konto mit 2FA und verwenden Sie ein schreibgeschütztes Token. Unverändert bleiben <code>app/config.php</code>, <code>storage/</code> und die Daten.</p>
-      <p class="mt-2 text-xs"><a class="text-brand-700 hover:underline" href="<?= e(url('admin/encryption')) ?>"><i class="bx bx-lock-alt align-middle"></i> Datenverschlüsselung</a></p>
+      <p class="mt-2 text-xs"><a class="text-brand-700 hover:underline" href="<?= e(url('admin/settings?tab=security')) ?>"><i class="bx bx-lock-alt align-middle"></i> Sicherheitsmodus</a></p>
     </section>
   </aside>
 </div>

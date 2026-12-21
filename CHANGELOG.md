@@ -2,6 +2,23 @@
 
 Format: pro Version ein Abschnitt `## <Version> – <Datum>` mit Unterabschnitten `### Neu`, `### Verbessert`, `### Behoben`, `### Hinweis`. Einträge sind Aufzählungspunkte; `**fett**` und `` `Code` `` sind erlaubt. Die neueste Version steht oben. Der Inhalt wird Mitarbeitenden beim ersten Anmelden nach einem Update angezeigt.
 
+## 3.4.0 – 2026-12-21
+
+### Neu
+- **Drei Sicherheitsmodi** unter *Einstellungen → Sicherheit*:
+  - **Aus:** keine Verschlüsselung; bereits verschlüsselte Daten werden vollständig entschlüsselt.
+  - **Standard:** wie 3.3.0, also Notizen, IBAN, Anhänge und Unterschriften verschlüsselt.
+  - **Maximum:** zusätzlich Telefon, Mobil, Website, UID und Adresszusatz der Kunden, Kundendaten und Lieferadressen in Offerten und Rechnungen, Unterzeichnerangaben, Lieferdaten und Zugangsinfos der Aufträge, Zahlungsnotizen und alle Portal-Nachrichten. Nur Felder, die für Anmeldung, Suche und Sortierung nötig sind (E-Mail, Name, Nummern, Titel, Beträge), bleiben lesbar.
+- Der Wechsel zwischen den Modi wandelt bestehende Daten in beide Richtungen um: vorher Datenbank-Backup, Prüfung jedes Werts vor dem Überschreiben, wiederholbar, Fortsetzung per Cron.
+
+### Verbessert
+- Die frühere Seite «Verschlüsselung» ist in den Reiter «Sicherheit» der Einstellungen umgezogen (inkl. Fortschritt je Bereich).
+
+### Hinweis
+- **Datenbankänderung (Schema 16):** Einige Textspalten (z. B. Telefon, Lieferadresse, Unterzeichner) werden automatisch von VARCHAR auf TEXT erweitert, damit sie Chiffretext fassen. Daten bleiben unverändert.
+- Bestehende Installationen bleiben im Modus «Standard», ausser die Verschlüsselung war ausgeschaltet. Der Wechsel in «Maximum» oder «Aus» geschieht nur auf Ihren Klick.
+- Ohne den App-Schlüssel (`app/config.php`) sind verschlüsselte Daten nicht wiederherstellbar.
+
 ## 3.3.0 – 2026-12-21
 
 ### Neu

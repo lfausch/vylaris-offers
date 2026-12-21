@@ -10,34 +10,71 @@ declare(strict_types=1);
 
 final class FieldCrypt
 {
-    /** Tabelle => Spalten mit personenbezogenen Notizen. */
-    public const COLUMNS = [
+    public const MODES = ['off', 'standard', 'maximum'];
+
+    /** Standard: Tabelle => Spalten mit Notizen (Freitext, personenbezogen). */
+    public const COLUMNS_STANDARD = [
         'customers' => ['notes'],
         'orders'    => ['internal_note'],
         'offers'    => ['response_note'],
     ];
 
-    public static function enabled(): bool
+    /** Zusätzlich im Modus «Maximum». Nur Spalten, nach denen nie per SQL gesucht oder sortiert wird (Typ TEXT/LONGTEXT, ab Schema 16). */
+    public const COLUMNS_EXTENDED = [
+        'customers'       => ['phone', 'mobile', 'website', 'vat_id', 'address_extra'],
+        'offers'          => ['customer_snapshot', 'delivery_address', 'signer_name', 'signer_email', 'response_name'],
+        'invoices'        => ['customer_snapshot', 'delivery_address', 'payment_note'],
+        'orders'          => ['customer_message', 'access_info', 'download_url', 'delivery_email', 'ship_company', 'ship_name', 'ship_street', 'ship_extra'],
+        'portal_messages' => ['body'],
+    ];
+
+    /** Alle jemals verschlüsselbaren Spalten (zum Lesen und für die Umwandlung). */
+    public static function allColumns(): array
+    {
+        return array_merge_recursive(self::COLUMNS_STANDARD, self::COLUMNS_EXTENDED);
+    }
+
+    /** Aktiver Modus: off | standard | maximum. Ältere Installationen: data_encryption = 0 entspricht «off». */
+    public static function mode(): string
     {
         try {
-            return Settings::get('data_encryption', '1') === '1' && strlen((string) app_config('app.key', '')) >= 32;
+            $m = (string) Settings::get('security_mode', '');
+            if (in_array($m, self::MODES, true)) {
+                return $m;
+            }
+            return Settings::get('data_encryption', '1') === '0' ? 'off' : 'standard';
         } catch (Throwable) {
-            return false;
+            return 'standard';
         }
+    }
+
+    public static function columnsFor(string $mode): array
+    {
+        return match ($mode) {
+            'maximum' => self::allColumns(),
+            'standard' => self::COLUMNS_STANDARD,
+            default => [],
+        };
+    }
+
+    public static function enabled(): bool
+    {
+        return self::mode() !== 'off' && strlen((string) app_config('app.key', '')) >= 32;
     }
 
     public static function columnNames(): array
     {
-        return array_values(array_unique(array_merge(...array_values(self::COLUMNS))));
+        return array_values(array_unique(array_merge(...array_values(self::allColumns()))));
     }
 
     /** Verschlüsselt die geschützten Spalten eines Schreibvorgangs (leere Werte und bereits verschlüsselte bleiben). */
     public static function encryptRow(string $table, array $data): array
     {
-        if (!isset(self::COLUMNS[$table]) || !self::enabled()) {
+        if (!self::enabled()) {
             return $data;
         }
-        foreach (self::COLUMNS[$table] as $col) {
+        $cols = self::columnsFor(self::mode())[$table] ?? [];
+        foreach ($cols as $col) {
             if (array_key_exists($col, $data) && is_string($data[$col]) && $data[$col] !== '' && !Crypto::isEncrypted($data[$col])) {
                 $data[$col] = Crypto::encrypt($data[$col]);
             }

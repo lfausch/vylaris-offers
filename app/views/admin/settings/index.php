@@ -2,7 +2,7 @@
 $title = 'Einstellungen';
 $subtitle = 'Firmendaten, Offerten-Standards und E-Mail-Versand.';
 include APP_DIR . '/views/partials/page-header.php';
-$tabs = ['company' => ['Firma', 'bx-buildings'], 'offers' => ['Offerten', 'bx-file'], 'invoices' => ['Rechnungen', 'bx-receipt'], 'payments' => ['Zahlungen', 'bx-credit-card'], 'branding' => ['Branding', 'bx-palette'], 'mail' => ['E-Mail', 'bx-envelope'], 'privacy' => ['Datenschutz', 'bx-shield-alt-2']];
+$tabs = ['company' => ['Firma', 'bx-buildings'], 'offers' => ['Offerten', 'bx-file'], 'invoices' => ['Rechnungen', 'bx-receipt'], 'payments' => ['Zahlungen', 'bx-credit-card'], 'branding' => ['Branding', 'bx-palette'], 'mail' => ['E-Mail', 'bx-envelope'], 'privacy' => ['Datenschutz', 'bx-shield-alt-2'], 'security' => ['Sicherheit', 'bx-lock-alt']];
 $tabs['sso'] = ['Single Sign-On', 'bx-key'];
 $tab = isset($tabs[$tab]) ? $tab : 'company';
 $v = static fn(string $k) => e($s[$k] ?? '');
@@ -11,7 +11,7 @@ $v = static fn(string $k) => e($s[$k] ?? '');
   <?php foreach ($tabs as $k => [$l, $ic]): ?><a href="?tab=<?= $k ?>" class="tab<?= $tab === $k ? ' is-active' : '' ?>"><i class="bx <?= $ic ?>"></i><?= $l ?></a><?php endforeach; ?>
 </nav>
 
-<?php if ($tab === 'branding'): include APP_DIR . '/views/admin/settings/branding.php'; elseif ($tab === 'sso'): include APP_DIR . '/views/admin/settings/sso.php'; else: ?>
+<?php if ($tab === 'branding'): include APP_DIR . '/views/admin/settings/branding.php'; elseif ($tab === 'sso'): include APP_DIR . '/views/admin/settings/sso.php'; elseif ($tab === 'security'): include APP_DIR . '/views/admin/settings/security.php'; else: ?>
 <form method="post" action="<?= e(url('admin/settings')) ?>" class="reveal card max-w-4xl"><?= csrf_field() ?>
   <input type="hidden" name="tab" value="<?= e($tab) ?>">
   <div class="grid gap-5 p-5 sm:grid-cols-6 sm:p-6">

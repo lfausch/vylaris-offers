@@ -1,19 +1,24 @@
 <?php
 /**
- * Nachträgliche Verschlüsselung bestehender Daten (Notizen, IBAN, Anhänge, Unterschriften).
+ * Umwandlung gespeicherter Daten auf den gewählten Sicherheitsmodus (off | standard | maximum), in beide Richtungen.
+ *
+ *  - off:      alles wird entschlüsselt (Klartext wie vor 3.3.0).
+ *  - standard: Notizen, IBAN, Anhänge und Unterschriften verschlüsselt.
+ *  - maximum:  zusätzlich Telefon, Adressen, Kundenstamm-Schnappschüsse, Portal-Nachrichten usw. (siehe FieldCrypt).
  *
  * Sicherheitsprinzipien:
  *  - Nur auf ausdrücklichen Start durch einen Administrator (danach setzt der Cron fort).
  *  - Vorher wird ein Datenbank-Backup erstellt.
- *  - Jeder Wert/jede Datei wird erst verschlüsselt, dann zur Kontrolle wieder entschlüsselt und mit dem Original
- *    verglichen. Nur bei Übereinstimmung wird überschrieben (Dateien über temporäre Datei + rename).
- *  - Idempotent: bereits verschlüsselte Daten werden übersprungen, ein Abbruch ist jederzeit gefahrlos.
+ *  - Jeder Wert/jede Datei wird vor dem Überschreiben geprüft (Round-Trip bzw. erfolgreiche Authentifizierung).
+ *  - Idempotent und abbruchsicher; Dateien über temporäre Datei + rename, Datenbankwerte nur wenn unverändert (optimistisch).
  *  - Der Fingerabdruck des App-Schlüssels wird gespeichert; bei abweichendem Schlüssel wird nichts angefasst.
  */
 declare(strict_types=1);
 
 final class DataEncryption
 {
+    public const LABELS = ['off' => 'Aus', 'standard' => 'Standard', 'maximum' => 'Maximum'];
+
     public static function keyOk(): bool
     {
         return strlen((string) app_config('app.key', '')) >= 32;
@@ -32,25 +37,42 @@ final class DataEncryption
         return null;
     }
 
-    /** @return array{rows_total:int,rows_done:int,files_total:int,files_done:int,settings_total:int,settings_done:int,all_done:bool} */
+    /** Soll eine Spalte im Zielmodus verschlüsselt sein? */
+    private static function wanted(string $table, string $col, string $mode): bool
+    {
+        return in_array($col, FieldCrypt::columnsFor($mode)[$table] ?? [], true);
+    }
+
+    /**
+     * Fortschritt je Bereich für den aktuellen Modus: [Bezeichnung, erledigt, gesamt].
+     * @return array{areas:array<int,array{0:string,1:int,2:int}>,all_done:bool}
+     */
     public static function status(): array
     {
-        $rt = $rd = 0;
-        foreach (FieldCrypt::COLUMNS as $table => $cols) {
-            foreach ($cols as $c) {
-                $rt += (int) DB::val("SELECT COUNT(*) FROM `$table` WHERE `$c` IS NOT NULL AND `$c` <> ''");
-                $rd += (int) DB::val("SELECT COUNT(*) FROM `$table` WHERE `$c` LIKE 'v1:%'");
+        $mode = FieldCrypt::mode();
+        $groups = ['Notizen' => FieldCrypt::COLUMNS_STANDARD, 'Personendaten (Maximum)' => FieldCrypt::COLUMNS_EXTENDED];
+        $areas = [];
+        foreach ($groups as $label => $cols) {
+            $t = $d = 0;
+            foreach ($cols as $table => $list) {
+                foreach ($list as $c) {
+                    $nonEmpty = (int) DB::val("SELECT COUNT(*) FROM `$table` WHERE `$c` IS NOT NULL AND `$c` <> ''");
+                    $enc = (int) DB::val("SELECT COUNT(*) FROM `$table` WHERE `$c` LIKE 'v1:%'");
+                    $t += $nonEmpty;
+                    $d += self::wanted($table, $c, $mode) ? $enc : $nonEmpty - $enc;
+                }
             }
+            $areas[] = [$label, $d, $t];
         }
-        [$ft, $fd] = self::fileCounts();
         $iban = (string) (DB::run("SELECT `value` FROM settings WHERE `key` = 'invoice_iban'")->fetchColumn() ?: '');
-        $st = $iban !== '' ? 1 : 0;
-        $sd = Crypto::isEncrypted($iban) ? 1 : 0;
-        return [
-            'rows_total' => $rt, 'rows_done' => $rd, 'files_total' => $ft, 'files_done' => $fd,
-            'settings_total' => $st, 'settings_done' => $sd,
-            'all_done' => $rt === $rd && $ft === $fd && $st === $sd,
-        ];
+        $areas[] = ['Bankverbindung (IBAN)', $iban === '' ? 0 : ((Crypto::isEncrypted($iban) === ($mode !== 'off')) ? 1 : 0), $iban === '' ? 0 : 1];
+        [$ft, $fd] = self::fileCounts();
+        $areas[] = ['Anhänge und Unterschriften', $mode === 'off' ? $ft - $fd : $fd, $ft];
+        $all = true;
+        foreach ($areas as [, $d, $t]) {
+            $all = $all && $d === $t;
+        }
+        return ['areas' => $areas, 'all_done' => $all];
     }
 
     /** @return array{0:int,1:int} [gesamt, verschlüsselt] */
@@ -86,18 +108,15 @@ final class DataEncryption
         return $out;
     }
 
-    /**
-     * Verschlüsselt bis zu $maxSeconds lang Bestehendes. Gibt Zähler zurück.
-     * @return array{ok:bool,message:string,rows:int,files:int,settings:int,failed:int,backup:?string}
-     */
+    /** Wandelt auf den aktuell gespeicherten Modus um (siehe FieldCrypt::mode()). */
     public static function run(int $maxSeconds = 20, bool $backup = true): array
     {
+        $mode = FieldCrypt::mode();
         $res = ['ok' => false, 'message' => '', 'rows' => 0, 'files' => 0, 'settings' => 0, 'failed' => 0, 'backup' => null];
         if ($p = self::keyProblem()) {
             $res['message'] = $p;
             return $res;
         }
-        // Selbsttest des Schlüssels.
         if (Crypto::decrypt(Crypto::encrypt('vylaris-selftest')) !== 'vylaris-selftest') {
             $res['message'] = 'Selbsttest der Verschlüsselung fehlgeschlagen (OpenSSL/AES-256-GCM nicht verfügbar?). Es wurde nichts verändert.';
             return $res;
@@ -105,8 +124,7 @@ final class DataEncryption
         $deadline = microtime(true) + max(3, $maxSeconds);
         if ($backup && Settings::get('encryption_backup_done', '') === '') {
             try {
-                $dir = UpdateService::dir();
-                $file = $dir . '/vor-verschluesselung-' . date('Ymd-His') . '.sql.gz';
+                $file = UpdateService::dir() . '/vor-umstellung-' . date('Ymd-His') . '.sql.gz';
                 BackupService::dumpTo($file);
                 @chmod($file, 0600);
                 $res['backup'] = basename($file);
@@ -116,41 +134,53 @@ final class DataEncryption
                 return $res;
             }
         }
-        Settings::set(['encryption_key_fp' => Crypto::fingerprint(), 'data_encryption' => '1']);
+        Settings::set(['encryption_key_fp' => Crypto::fingerprint()]);
+        $encrypt = $mode !== 'off';
 
-        // Einstellungen (IBAN)
+        // IBAN
         $iban = (string) (DB::run("SELECT `value` FROM settings WHERE `key` = 'invoice_iban'")->fetchColumn() ?: '');
-        if ($iban !== '' && !Crypto::isEncrypted($iban)) {
-            $enc = Crypto::encrypt($iban);
-            if (Crypto::decrypt($enc) === $iban) {
-                DB::exec("UPDATE settings SET `value` = ? WHERE `key` = 'invoice_iban' AND `value` = ?", [$enc, $iban]);
+        if ($iban !== '' && Crypto::isEncrypted($iban) !== $encrypt) {
+            if ($encrypt) {
+                $new = Crypto::encrypt($iban);
+                $ok = Crypto::decrypt($new) === $iban;
+            } else {
+                $new = Crypto::decrypt($iban);
+                $ok = $new !== null && $new !== '';
+            }
+            if ($ok) {
+                DB::exec("UPDATE settings SET `value` = ? WHERE `key` = 'invoice_iban' AND `value` = ?", [$new, $iban]);
                 $res['settings']++;
             } else {
                 $res['failed']++;
             }
         }
 
-        // Datenbankfelder
-        foreach (FieldCrypt::COLUMNS as $table => $cols) {
+        // Datenbankfelder: Spalten im Zielzustand verschlüsseln, alle anderen entschlüsseln.
+        foreach (FieldCrypt::allColumns() as $table => $cols) {
             foreach ($cols as $c) {
+                $want = self::wanted($table, $c, $mode);
+                $cond = $want ? "`$c` IS NOT NULL AND `$c` <> '' AND `$c` NOT LIKE 'v1:%'" : "`$c` LIKE 'v1:%'";
+                $last = 0;
                 while (microtime(true) < $deadline) {
-                    $rows = DB::run("SELECT id, `$c` AS v FROM `$table` WHERE `$c` IS NOT NULL AND `$c` <> '' AND `$c` NOT LIKE 'v1:%' ORDER BY id LIMIT 200")->fetchAll();
+                    $rows = DB::run("SELECT id, `$c` AS v FROM `$table` WHERE id > ? AND $cond ORDER BY id LIMIT 200", [$last])->fetchAll();
                     if (!$rows) {
                         break;
                     }
-                    $progress = 0;
                     foreach ($rows as $r) {
-                        $enc = Crypto::encrypt((string) $r['v']);
-                        if (Crypto::decrypt($enc) !== (string) $r['v']) {
+                        $last = (int) $r['id'];
+                        $old = (string) $r['v'];
+                        if ($want) {
+                            $new = Crypto::encrypt($old);
+                            $ok = Crypto::decrypt($new) === $old;
+                        } else {
+                            $new = Crypto::decrypt($old);
+                            $ok = $new !== null;
+                        }
+                        if (!$ok) {
                             $res['failed']++;
                             continue;
                         }
-                        $n = DB::exec("UPDATE `$table` SET `$c` = ? WHERE id = ? AND `$c` = ?", [$enc, $r['id'], $r['v']]);
-                        $res['rows'] += $n;
-                        $progress += $n;
-                    }
-                    if ($progress === 0) {
-                        break; // nichts mehr veränderbar (z. B. gleichzeitige Änderung) – im nächsten Lauf erneut
+                        $res['rows'] += DB::exec("UPDATE `$table` SET `$c` = ? WHERE id = ? AND `$c` = ?", [$new, $r['id'], $old]);
                     }
                 }
             }
@@ -166,42 +196,57 @@ final class DataEncryption
                 $res['failed']++;
                 continue;
             }
-            if (Crypto::isEncryptedBytes($raw)) {
+            if (Crypto::isEncryptedBytes($raw) === $encrypt) {
                 continue;
             }
             try {
-                $enc = Crypto::encryptBytes($raw);
-                if (Crypto::decryptBytes($enc) !== $raw) {
-                    throw new RuntimeException('Kontrolle fehlgeschlagen');
+                if ($encrypt) {
+                    $out = Crypto::encryptBytes($raw);
+                    if (Crypto::decryptBytes($out) !== $raw) {
+                        throw new RuntimeException('Kontrolle fehlgeschlagen');
+                    }
+                } else {
+                    $out = Crypto::decryptBytes($raw);
                 }
                 $tmp = $f . '.tmp' . bin2hex(random_bytes(4));
-                if (file_put_contents($tmp, $enc) !== strlen($enc) || !@rename($tmp, $f)) {
+                if (file_put_contents($tmp, $out) !== strlen($out) || !@rename($tmp, $f)) {
                     @unlink($tmp);
                     throw new RuntimeException('Schreiben fehlgeschlagen');
                 }
                 @chmod($f, 0640);
                 $res['files']++;
-            } catch (Throwable $e) {
+            } catch (Throwable) {
                 $res['failed']++;
             }
         }
 
-        $st = self::status();
+        $done = self::status()['all_done'];
         $res['ok'] = $res['failed'] === 0;
-        $res['message'] = $st['all_done']
-            ? 'Alle bestehenden Daten sind verschlüsselt.'
-            : ($res['failed'] > 0 ? $res['failed'] . ' Element(e) konnten nicht verschlüsselt werden und blieben unverändert.' : 'Teilweise verschlüsselt – bitte erneut starten (Zeitlimit).');
+        $res['message'] = $done
+            ? 'Alle Daten entsprechen dem Modus «' . self::LABELS[$mode] . '».'
+            : ($res['failed'] > 0 ? $res['failed'] . ' Element(e) konnten nicht umgewandelt werden und blieben unverändert.' : 'Teilweise umgewandelt – der Cron setzt fort (oder erneut starten).');
         if ($res['rows'] + $res['files'] + $res['settings'] > 0) {
-            Audit::log('encryption_run', "Verschlüsselt: {$res['rows']} Felder, {$res['files']} Dateien, {$res['settings']} Einstellungen", null, null, null);
+            Audit::log('encryption_run', "Modus {$mode}: {$res['rows']} Felder, {$res['files']} Dateien, {$res['settings']} Einstellungen umgewandelt", null, null, null);
         }
         return $res;
     }
 
-    /** Cron: setzt eine vom Administrator gestartete Verschlüsselung fort. */
+    /**
+     * Cron: setzt eine gestartete Umwandlung fort. In den Modi «standard» und «maximum» werden ausserdem Daten nachgezogen,
+     * die über interne SQL-Pfade unverschlüsselt entstanden sind.
+     */
     public static function cron(): string
     {
-        if (Settings::get('encryption_auto', '') !== '1') {
-            return 'Datenverschlüsselung: nicht gestartet';
+        $mode = FieldCrypt::mode();
+        $auto = Settings::get('encryption_auto', '') === '1';
+        if (!$auto && Settings::get('encryption_started', '') !== '1') {
+            return 'Datenverschlüsselung: Umwandlung nicht gestartet';
+        }
+        if (!$auto && $mode === 'off') {
+            return 'Datenverschlüsselung: Modus Aus';
+        }
+        if (!$auto && self::status()['all_done']) {
+            return 'Datenverschlüsselung: Modus ' . self::LABELS[$mode] . ', alles aktuell';
         }
         $r = self::run(25, false);
         if (self::status()['all_done']) {

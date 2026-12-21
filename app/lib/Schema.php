@@ -6,7 +6,7 @@ declare(strict_types=1);
 
 final class Schema
 {
-    public const VERSION = 15;
+    public const VERSION = 16;
 
     public static function statements(): array
     {
@@ -696,6 +696,15 @@ final class Schema
         $add('attachments', 'by_customer', 'TINYINT(1) NOT NULL DEFAULT 0');
         foreach (['offer_items', 'invoice_items', 'item_templates'] as $imgTable) {
             $add($imgTable, 'image', 'CHAR(32) NULL');
+        }
+        // v16: Spalten, die im Sicherheitsmodus «Maximum» verschlüsselt werden können, müssen Chiffretext fassen (TEXT).
+        foreach (FieldCrypt::COLUMNS_EXTENDED as $wTable => $wCols) {
+            foreach ($wCols as $wCol) {
+                $wc = $pdo->query("SHOW COLUMNS FROM `$wTable` LIKE '$wCol'")->fetch();
+                if ($wc && stripos((string) $wc['Type'], 'varchar') !== false) {
+                    $pdo->exec("ALTER TABLE `$wTable` MODIFY `$wCol` TEXT NULL");
+                }
+            }
         }
         DocTemplate::seed($pdo);
         // Das Lizenzsystem wurde in 1.8.0 entfernt: übrig gebliebene Einstellungen löschen.
