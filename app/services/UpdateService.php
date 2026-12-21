@@ -157,7 +157,7 @@ final class UpdateService
         return $b !== '' ? $b : self::API;
     }
 
-    private static function dir(): string
+    public static function dir(): string
     {
         $d = APP_ROOT . '/storage/update';
         if (!is_dir($d)) {

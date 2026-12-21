@@ -106,7 +106,7 @@ final class PdfService
             }
             if (!empty($o['signature_file'])) {
                 $f = APP_ROOT . '/storage/uploads/signatures/' . basename((string) $o['signature_file']);
-                $doc['signature'] = is_file($f) ? $f : null;
+                $doc['signature'] = is_file($f) ? FileStore::plainTemp($f, 'png') : null;
             }
         }
         return self::build($doc);

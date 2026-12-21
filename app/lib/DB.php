@@ -37,13 +37,13 @@ final class DB
 
     public static function all(string $sql, array $params = []): array
     {
-        return self::run($sql, $params)->fetchAll();
+        return FieldCrypt::decryptRows(self::run($sql, $params)->fetchAll());
     }
 
     public static function one(string $sql, array $params = []): ?array
     {
         $row = self::run($sql, $params)->fetch();
-        return $row === false ? null : $row;
+        return $row === false ? null : FieldCrypt::decryptRow($row);
     }
 
     public static function val(string $sql, array $params = []): mixed
@@ -59,6 +59,7 @@ final class DB
 
     public static function insert(string $table, array $data): int
     {
+        $data = FieldCrypt::encryptRow($table, $data);
         $cols = array_keys($data);
         $sql = sprintf(
             'INSERT INTO `%s` (%s) VALUES (%s)',
@@ -72,6 +73,7 @@ final class DB
 
     public static function update(string $table, array $data, string $where, array $whereParams = []): int
     {
+        $data = FieldCrypt::encryptRow($table, $data);
         $set = [];
         $params = [];
         foreach ($data as $col => $val) {

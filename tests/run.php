@@ -342,5 +342,35 @@ $eq('DocTemplate: Bezeichnung gekürzt', mb_strlen($s['doc_label']), 30);
 $eq('DocTemplate: Schalter', [$s['show_pos'], $s['show_images'], $s['show_uid']], [1, 0, 0]);
 $eq('DocTemplate: Standardwerte zeigen alles', [DocTemplate::DEFAULTS['show_pos'], DocTemplate::DEFAULTS['show_images'], DocTemplate::DEFAULTS['show_desc']], [1, 1, 1]);
 
+// 3.3.0 – Datenverschlüsselung
+$GLOBALS['APP_CONFIG'] = ($GLOBALS['APP_CONFIG'] ?? []) + ['app' => ['key' => str_repeat('k', 40)]];
+$GLOBALS['APP_CONFIG']['app']['key'] = str_repeat('k', 40);
+$plain = "Notiz mit Umlauten äöü und \x00 Binär";
+$enc = Crypto::encryptBytes($plain);
+$eq('Crypto: Datei verschlüsselt mit Kennung', Crypto::isEncryptedBytes($enc) && !str_contains($enc, 'Umlauten'), true);
+$eq('Crypto: Datei Round-Trip', Crypto::decryptBytes($enc), $plain);
+$eq('Crypto: Altdatei (Klartext) bleibt lesbar', Crypto::decryptBytes($plain), $plain);
+$bad = $enc;
+$bad[strlen($bad) - 1] = $bad[strlen($bad) - 1] ^ "\x01";
+$thrown = false;
+try { Crypto::decryptBytes($bad); } catch (RuntimeException) { $thrown = true; }
+$eq('Crypto: manipulierte Datei wird erkannt', $thrown, true);
+$e1 = Crypto::encrypt('CH9300762011623852957');
+$eq('Crypto: Feld Round-Trip', Crypto::decryptOrKeep($e1), 'CH9300762011623852957');
+$eq('Crypto: Klartext-Altwert bleibt unverändert', Crypto::decryptOrKeep('Notiz ohne Verschlüsselung'), 'Notiz ohne Verschlüsselung');
+$eq('Crypto: Klartext mit v1:-Präfix geht nicht verloren', Crypto::decryptOrKeep('v1:kein Chiffretext'), 'v1:kein Chiffretext');
+$eq('Crypto: zwei Verschlüsselungen verschieden (IV)', Crypto::encrypt('a') !== Crypto::encrypt('a'), true);
+$eq('Crypto: Fingerabdruck 8 Zeichen', strlen(Crypto::fingerprint()), 8);
+$row = FieldCrypt::decryptRow(['id' => 1, 'notes' => $e1, 'internal_note' => 'klar', 'email' => $e1]);
+$eq('FieldCrypt: nur geschützte Spalten werden entschlüsselt', [$row['notes'], $row['internal_note'], $row['email']], ['CH9300762011623852957', 'klar', $e1]);
+$eq('FieldCrypt: Spaltenliste', FieldCrypt::columnNames(), ['notes', 'internal_note', 'response_note']);
+$eq('DataEncryption: Schlüssel gültig', DataEncryption::keyOk(), true);
+$src = (string) file_get_contents(APP_DIR . '/services/DataEncryption.php');
+$eq('DataEncryption: Kontrolle vor dem Überschreiben', str_contains($src, 'Crypto::decrypt($enc) !== (string)') && str_contains($src, 'Crypto::decryptBytes($enc) !== $raw'), true);
+$eq('DataEncryption: Backup vor Migration', str_contains($src, 'BackupService::dumpTo'), true);
+$eq('Settings: IBAN tolerant verschlüsselt', Settings::ENCRYPTED_TOLERANT, ['invoice_iban']);
+$eq('DB: schreibt und liest über FieldCrypt', str_contains((string) file_get_contents(APP_DIR . '/lib/DB.php'), 'FieldCrypt::encryptRow') && str_contains((string) file_get_contents(APP_DIR . '/lib/DB.php'), 'FieldCrypt::decryptRows'), true);
+$eq('Anhänge: werden verschlüsselt gespeichert', str_contains((string) file_get_contents(APP_DIR . '/services/AttachmentService.php'), 'FileStore::put('), true);
+
 echo "\n$pass bestanden, $fail fehlgeschlagen\n";
 exit($fail ? 1 : 0);

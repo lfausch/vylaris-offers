@@ -64,10 +64,16 @@ final class AttachmentService
             }
         }
         $stored = bin2hex(random_bytes(20));
-        if (!move_uploaded_file((string) $file['tmp_name'], FileStore::dir('files') . '/' . $stored)) {
+        $plain = @file_get_contents((string) $file['tmp_name']);
+        if ($plain === false) {
             throw new ValidationException('Die Datei konnte nicht gespeichert werden.');
         }
-        @chmod(FileStore::dir('files') . '/' . $stored, 0640);
+        try {
+            FileStore::put(FileStore::dir('files') . '/' . $stored, $plain);
+        } catch (Throwable) {
+            throw new ValidationException('Die Datei konnte nicht gespeichert werden.');
+        }
+        @unlink((string) $file['tmp_name']);
         $attId = DB::insert('attachments', [
             'entity_type' => $type, 'entity_id' => $id, 'original_name' => $orig, 'stored_name' => $stored,
             'mime' => $mime, 'size' => $size, 'customer_visible' => $visible ? 1 : 0,
@@ -120,10 +126,11 @@ final class AttachmentService
         $fn = $att['original_name'];
         header('Content-Type: ' . ($att['mime'] ?: 'application/octet-stream'));
         header("Content-Disposition: attachment; filename=\"" . preg_replace('/[^A-Za-z0-9._-]/', '_', $fn) . "\"; filename*=UTF-8''" . rawurlencode($fn));
-        header('Content-Length: ' . filesize($f));
+        $plain = FileStore::read($f);
+        header('Content-Length: ' . strlen($plain));
         header('X-Content-Type-Options: nosniff');
         header('Cache-Control: private, no-store');
-        readfile($f);
+        echo $plain;
         exit;
     }
 }

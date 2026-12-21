@@ -115,7 +115,7 @@ final class OfferController
         header('Content-Type: image/png');
         header('X-Content-Type-Options: nosniff');
         header('Cache-Control: private, max-age=3600');
-        readfile($f);
+        echo FileStore::read($f);
         exit;
     }
 

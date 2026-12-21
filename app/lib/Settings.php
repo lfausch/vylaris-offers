@@ -6,6 +6,8 @@ final class Settings
 {
     private static ?array $cache = null;
     private const ENCRYPTED = ['sso_client_secret', 'smtp_pass', 'mollie_api_key', 'stripe_secret_key', 'stripe_webhook_secret', 'ai_api_key'];
+    /** Zusätzlich verschlüsselt (ab 3.3.0); Klartext-Altwerte werden weiter gelesen und nachträglich verschlüsselt. */
+    public const ENCRYPTED_TOLERANT = ['invoice_iban'];
 
     public const DEFAULTS = [
         'company_name' => 'Meine Firma',
@@ -43,6 +45,7 @@ final class Settings
         'invoice_footer' => "Vielen Dank für Ihr Vertrauen.",
         'invoice_payment_info' => '',
         'invoice_iban' => '',
+        'data_encryption' => '1',
         'notify_email' => '',
         'mail_transport' => 'smtp',
         'smtp_host' => '',
@@ -112,6 +115,8 @@ final class Settings
                 $val = (string) $row['value'];
                 if (in_array($row['key'], self::ENCRYPTED, true) && $val !== '') {
                     $val = Crypto::decrypt($val) ?? '';
+                } elseif (in_array($row['key'], self::ENCRYPTED_TOLERANT, true) && $val !== '') {
+                    $val = Crypto::decryptOrKeep($val);
                 }
                 self::$cache[$row['key']] = $val;
             }
@@ -135,6 +140,8 @@ final class Settings
         foreach ($values as $key => $val) {
             $val = (string) $val;
             if (in_array($key, self::ENCRYPTED, true) && $val !== '') {
+                $val = Crypto::encrypt($val);
+            } elseif (in_array($key, self::ENCRYPTED_TOLERANT, true) && $val !== '' && FieldCrypt::enabled() && !Crypto::isEncrypted($val)) {
                 $val = Crypto::encrypt($val);
             }
             DB::exec('INSERT INTO settings (`key`, `value`) VALUES (?, ?) ON DUPLICATE KEY UPDATE `value` = VALUES(`value`)', [$key, $val]);

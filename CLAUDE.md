@@ -1,6 +1,6 @@
 # CLAUDE.md – VylarisOffers
 
-Kontext für neue Sessions. Stand: Version 3.2.1 (2026-12-10).
+Kontext für neue Sessions. Stand: Version 3.3.0 (2026-12-21).
 
 ## Projekt
 - Deutschsprachiges Offerten-, Auftrags- und Rechnungssystem, PHP 8.3 + MySQL/MariaDB, **ohne Framework**, läuft auf Plesk (Schweiz, MWST, QR-Rechnung).
@@ -35,6 +35,7 @@ Kontext für neue Sessions. Stand: Version 3.2.1 (2026-12-10).
 ## Stand der Funktionen
 - 3.0.0: neue Oberfläche (Kopfleiste, Brotkrumen, Dunkelmodus, Dichte, Tab-Leiste am Handy).
 - 3.1.0: Nachfassen, Statuswechsel in Listen, Rückgängig (`data-undo`, 6 s), Inline-Bearbeitung (Kundenkontakt), Duplikate mit Zusammenführen, Speicherstatus und Konfliktwarnung (Kunden, Dokumentvorlagen), Lesezeichen und «Aus Zwischenablage», Navigation anpassen (Favoriten/Ausblenden, pro Browser in localStorage), erweiterte PDF-Vorlagen (Bezeichnung, Spalten/Bilder/Beschreibungen, Kundennummer, UID, Grussformel).
+- 3.3.0: Datenverschlüsselung (`Crypto`, `FieldCrypt` in `DB::insert/update/all/one`, `FileStore::put/read/plainTemp`, `DataEncryption`, Seite `admin/encryption`); neue geschützte Spalten in `FieldCrypt::COLUMNS` eintragen und nie per SQL-`CONCAT`/`LIKE` bearbeiten.
 - Nicht im Browser geprüft: Versand der Nachfass-Mail, Konfliktbanner bei gleichzeitiger Änderung, Speicherstatus-Chip.
 
 ## Befehle

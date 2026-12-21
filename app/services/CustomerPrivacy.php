@@ -76,7 +76,7 @@ final class CustomerPrivacy
             $o = $strip($o);
             $o['positionen'] = DB::all('SELECT * FROM offer_items WHERE offer_id = ? ORDER BY position', [$o['id']]);
             if ($f = FileStore::signaturePath((string) $o['signature_file'])) {
-                $o['unterschrift_png_base64'] = base64_encode((string) file_get_contents($f));
+                $o['unterschrift_png_base64'] = base64_encode(FileStore::read($f));
             }
             $o['einmalcodes'] = DB::all('SELECT email, attempts, expires_at, used_at, created_at FROM signature_codes WHERE offer_id = ? ORDER BY id', [$o['id']]);
             $data['offerten'][] = $o;

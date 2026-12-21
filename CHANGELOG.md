@@ -2,6 +2,21 @@
 
 Format: pro Version ein Abschnitt `## <Version> – <Datum>` mit Unterabschnitten `### Neu`, `### Verbessert`, `### Behoben`, `### Hinweis`. Einträge sind Aufzählungspunkte; `**fett**` und `` `Code` `` sind erlaubt. Die neueste Version steht oben. Der Inhalt wird Mitarbeitenden beim ersten Anmelden nach einem Update angezeigt.
 
+## 3.3.0 – 2026-12-21
+
+### Neu
+- **Datenverschlüsselung im Ruhezustand:** Kundennotizen, interne Auftragsnotizen, Kundenbemerkungen zu Offerten, die IBAN, Anhänge (auch vom Kunden hochgeladene) und Unterschriften werden mit AES-256-GCM und dem App-Schlüssel verschlüsselt gespeichert. Das Lesen und Schreiben geschieht automatisch, Suche, PDF, Export und Portal funktionieren unverändert.
+- **Neue Seite «Verschlüsselung»** (System): zeigt pro Bereich, wie viele Daten bereits verschlüsselt sind, und wandelt bestehende Daten auf Knopfdruck um. Davor wird ein Datenbank-Backup erstellt; jeder Wert wird nach dem Verschlüsseln zur Kontrolle entschlüsselt und mit dem Original verglichen, erst dann wird überschrieben. Der Vorgang ist wiederholbar, bei Zeitlimit setzt der Cron ihn fort.
+- Fingerabdruck des App-Schlüssels: Bei abweichendem Schlüssel wird nichts verändert, und die Seite warnt.
+
+### Verbessert
+- Altdaten bleiben immer lesbar: Unverschlüsselte Werte und Dateien werden unverändert geliefert, bis sie umgewandelt sind. Es geht beim Update nichts verloren.
+- Der Schalter «Neue Daten verschlüsselt speichern» lässt sich abschalten; bereits verschlüsselte Daten bleiben lesbar.
+
+### Hinweis
+- Keine Datenbankänderung. Die Umwandlung startet nicht automatisch, sondern auf der Seite «Verschlüsselung».
+- **Wichtig:** Ohne den App-Schlüssel (`app/config.php`) sind verschlüsselte Daten nicht wiederherstellbar. Sichern Sie die Datei getrennt vom Backup. Backups enthalten die Daten verschlüsselt.
+
 ## 3.2.1 – 2026-12-17
 
 ### Verbessert

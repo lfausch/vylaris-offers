@@ -66,8 +66,39 @@ final class FileStore
             }
         }
         $name = bin2hex(random_bytes(16)) . '.png';
-        file_put_contents(self::dir('signatures') . '/' . $name, $bin);
+        self::put(self::dir('signatures') . '/' . $name, $bin);
         return $name;
+    }
+
+    /** Schreibt Dateiinhalt (verschlüsselt, wenn aktiv) atomar. */
+    public static function put(string $path, string $plain): void
+    {
+        $data = FieldCrypt::enabled() ? Crypto::encryptBytes($plain) : $plain;
+        $tmp = $path . '.tmp' . bin2hex(random_bytes(4));
+        if (file_put_contents($tmp, $data) === false || !@rename($tmp, $path)) {
+            @unlink($tmp);
+            throw new RuntimeException('Datei konnte nicht gespeichert werden.');
+        }
+        @chmod($path, 0640);
+    }
+
+    /** Liest Dateiinhalt im Klartext; Altdateien ohne Verschlüsselung werden unverändert geliefert. */
+    public static function read(string $path): string
+    {
+        $raw = (string) file_get_contents($path);
+        return Crypto::isEncryptedBytes($raw) ? Crypto::decryptBytes($raw) : $raw;
+    }
+
+    /** Entschlüsselte Kopie in einer temporären Datei (für Bibliotheken, die einen Pfad brauchen); wird am Ende des Requests gelöscht. */
+    public static function plainTemp(string $path, string $ext): string
+    {
+        $tmp = sys_get_temp_dir() . '/vo_' . bin2hex(random_bytes(8)) . '.' . $ext;
+        file_put_contents($tmp, self::read($path));
+        @chmod($tmp, 0600);
+        register_shutdown_function(static function () use ($tmp) {
+            @unlink($tmp);
+        });
+        return $tmp;
     }
 
     public static function signaturePath(?string $name): ?string
