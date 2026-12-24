@@ -2,6 +2,29 @@
 
 Format: pro Version ein Abschnitt `## <Version> – <Datum>` mit Unterabschnitten `### Neu`, `### Verbessert`, `### Behoben`, `### Hinweis`. Einträge sind Aufzählungspunkte; `**fett**` und `` `Code` `` sind erlaubt. Die neueste Version steht oben. Der Inhalt wird Mitarbeitenden beim ersten Anmelden nach einem Update angezeigt.
 
+## 3.6.0 – 2026-12-24
+
+### Neu
+- **Ladebalken beim Seitenwechsel** (unbestimmt, erst nach 140 ms sichtbar) für Links und Formulare.
+- **Offline-Hinweis** mit echter Verbindungsprüfung («Erneut prüfen») und Meldung bei wiederhergestellter Verbindung.
+- **Warnung bei ungespeicherten Änderungen** in Kundenformular und Einstellungen (orange Punkt am Speichern-Knopf, Browser-Warnung beim Verlassen).
+- **Passwortfelder:** Anzeigen-Schalter überall, Stärkeanzeige bei neuen Passwörtern.
+- **Textfelder:** Zeichenzähler bei Längenbegrenzung, Höhe wächst mit dem Inhalt.
+- **Nach oben** mit Lesefortschritt-Ring.
+- **Relative Zeitangaben** («vor 5 Minuten») im Verlauf, absolute Zeit als Tooltip.
+- **Toasts:** Restzeit-Anzeige, Pause bei Hover und Fokus, Warnungen, Aktionsknopf, höchstens vier gleichzeitig.
+- **Fehlerseiten:** je Status ein Hinweis zur Behebung, Knopf «Erneut versuchen», Fehlernummer per Klick kopieren.
+
+### Verbessert
+- Formularfehler: Das erste fehlerhafte Feld wird sichtbar gemacht und fokussiert; `aria-invalid` und Fehlertext-Verknüpfung für Screenreader.
+- Dialoge halten den Tastaturfokus (Fokusfalle).
+- Befehlspalette zeigt bei langsamer Suche einen Platzhalter statt einer leeren Liste.
+- Deaktivierte Knöpfe im Reiter Sicherheit nennen den Grund.
+- Zentrale Bewegungswerte als Variablen; `docs/UX.md` beschreibt die Bausteine.
+
+### Hinweis
+- Keine Datenbankänderung. Alle Anzeigen beruhen auf tatsächlich ermittelten Zuständen, es gibt keine erfundenen Fortschrittswerte.
+
 ## 3.5.0 – 2026-12-21
 
 ### Neu

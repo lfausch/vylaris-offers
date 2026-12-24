@@ -382,5 +382,24 @@ $eq('Settings: IBAN tolerant verschlüsselt', Settings::ENCRYPTED_TOLERANT, ['in
 $eq('DB: schreibt und liest über FieldCrypt', str_contains((string) file_get_contents(APP_DIR . '/lib/DB.php'), 'FieldCrypt::encryptRow') && str_contains((string) file_get_contents(APP_DIR . '/lib/DB.php'), 'FieldCrypt::decryptRows'), true);
 $eq('Anhänge: werden verschlüsselt gespeichert', str_contains((string) file_get_contents(APP_DIR . '/services/AttachmentService.php'), 'FileStore::put('), true);
 
+define('ROOT_DIR_UX', dirname(APP_DIR));
+// 3.6.0 – UX-Schicht
+$ux = (string) file_get_contents(ROOT_DIR_UX . '/assets/js/ux.js');
+$uxCss = (string) file_get_contents(ROOT_DIR_UX . '/assets/css/app.css');
+$eq('UX: ux.js existiert und ist eingebunden', $ux !== '' && count(array_filter(['admin', 'public', 'auth', 'minimal'], fn($l) => str_contains((string) file_get_contents(APP_DIR . "/views/layouts/$l.php"), "js/ux.js"))) === 4, true);
+$eq('UX: Ladebalken ist unbestimmt (keine erfundenen Prozente)', str_contains($uxCss, 'route-run') && !str_contains($ux, 'aria-valuenow'), true);
+$eq('UX: Offline-Prüfung sendet echte Anfrage', str_contains($ux, "method: 'HEAD'") && str_contains($ux, "addEventListener('offline'"), true);
+$eq('UX: Warnung bei ungespeicherten Änderungen', str_contains($ux, 'beforeunload') && str_contains($ux, 'data-warn-unsaved'), true);
+$eq('UX: Formulare mit Warnung', str_contains((string) file_get_contents(APP_DIR . '/views/admin/customers/form.php'), 'data-warn-unsaved') && str_contains((string) file_get_contents(APP_DIR . '/views/admin/settings/index.php'), 'data-warn-unsaved'), true);
+$eq('UX: Fokusfalle und aria-invalid', str_contains($ux, "ev.key !== 'Tab'") && str_contains($ux, 'aria-invalid'), true);
+$eq('UX: keine Klick-Animation bei Buttons', !preg_match('/\.(btn|pw-toggle|to-top)[^{]*:active[^{]*\{[^}]*transform/', $uxCss), true);
+$eq('UX: reduzierte Bewegung berücksichtigt', str_contains($uxCss, '#route-progress::before { animation: none') && str_contains($ux, 'prefers-reduced-motion'), true);
+$eq('UX: zentrale Bewegungswerte', str_contains($uxCss, '--dur-fast') && str_contains($uxCss, '--dur-slow'), true);
+$eq('UX: Toast-API mit Optionen', str_contains((string) file_get_contents(APP_DIR . '/../assets/js/app.js'), "window.toast = (message, type = 'success', opts = {})"), true);
+$errView = (string) file_get_contents(APP_DIR . '/views/errors/error.php');
+$eq('UX: Fehlerseite mit Behebung je Status', str_contains($errView, '429') && str_contains($errView, '503') && str_contains($errView, 'Erneut versuchen') && str_contains($errView, 'data-copy'), true);
+$eq('UX: Relative Zeit mit ISO-Zeitzone', str_contains((string) file_get_contents(APP_DIR . '/views/partials/timeline.php'), "date('c'") && str_contains($ux, 'data-rel'), true);
+$eq('UX: Dokumentation vorhanden', is_file(ROOT_DIR_UX . '/docs/UX.md'), true);
+
 echo "\n$pass bestanden, $fail fehlgeschlagen\n";
 exit($fail ? 1 : 0);

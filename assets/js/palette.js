@@ -134,11 +134,18 @@
     const q = input.value.trim();
     const mine = ++token;
     if (q.length < 2) { render(local(q), []); return; }
+    // Verzögerter Platzhalter, nur wenn die Serverantwort wirklich auf sich warten lässt.
+    const skel = setTimeout(() => {
+      if (mine !== token) return;
+      listEl.setAttribute('aria-busy', 'true');
+      listEl.insertAdjacentHTML('beforeend', '<div class="pal-skel" aria-hidden="true">' + '<div class="skel-row"><span class="skeleton skel-circle"></span><span class="skeleton skel-line w-3-4"></span></div>'.repeat(3) + '</div>');
+    }, 200);
     try {
       const res = await fetch(`${searchUrl}?q=${encodeURIComponent(q)}`, { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
       const json = await res.json();
-      if (mine === token) render(local(q), json.groups || []);
-    } catch (e) { if (mine === token) render(local(q), []); }
+      clearTimeout(skel);
+      if (mine === token) { listEl.removeAttribute('aria-busy'); render(local(q), json.groups || []); }
+    } catch (e) { clearTimeout(skel); if (mine === token) { listEl.removeAttribute('aria-busy'); render(local(q), []); } }
   };
 
   const go = (i, newTab) => {

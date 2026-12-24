@@ -60,6 +60,7 @@ $pwaApp = preg_match('#/portal(/|$)#', (string) parse_url((string) ($_SERVER['RE
 <?php include APP_DIR . '/views/partials/flash.php'; ?>
 <?php include APP_DIR . '/views/partials/confirm-modal.php'; ?>
 <script src="<?= e(asset('js/app.js')) ?>" defer></script>
+<script src="<?= e(asset('js/ux.js')) ?>" defer></script>
 <?php if ($pwaApp && Pwa::enabled()): ?><script src="<?= e(asset('js/pwa.js')) ?>" defer></script><?php endif; ?>
 </body>
 </html>

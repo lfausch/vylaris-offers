@@ -1,6 +1,6 @@
 # CLAUDE.md – VylarisOffers
 
-Kontext für neue Sessions. Stand: Version 3.5.0 (2026-12-21).
+Kontext für neue Sessions. Stand: Version 3.6.0 (2026-12-24).
 
 ## Projekt
 - Deutschsprachiges Offerten-, Auftrags- und Rechnungssystem, PHP 8.3 + MySQL/MariaDB, **ohne Framework**, läuft auf Plesk (Schweiz, MWST, QR-Rechnung).
@@ -30,12 +30,13 @@ Kontext für neue Sessions. Stand: Version 3.5.0 (2026-12-21).
 - PDF: FPDF, `PdfService::build`, Layout über `DocTemplate` (JSON-Config je Vorlage, `sanitize`, `PdfService::$forceConfig` für die Vorschau).
 - Wichtige Dienste: `FollowUpService`, `CustomerDuplicates`, `VersionGuard`, `ClipStore`, `UrlImporter`, `AiService`, `TodoService`, `Notifier`.
 - Frontend: Tailwind 4 (Browser-Build), Designsystem in `app/views/partials/head.php` und `assets/css/app.css`; Dunkelmodus über `html.dark` mit Variablen (`bg-surface` statt `bg-white`). Boxicons: `.bx` ist `inline-block` ausserhalb der Layer, Icons daher per Klasse umschalten (`.ico-light`/`.ico-dark`), nicht mit `hidden`.
-- JS: `app.js` (Modale, Dropdowns, Rückgängig-Leiste, Inline-Bearbeitung, Navigation anpassen), `palette.js`, `draft.js`, `offer-editor.js`, `version-guard.js`, `customer-dup.js`, `clip.js`, `doc-template.js`.
+- JS: `app.js` (Modale, Dropdowns, Rückgängig-Leiste, Inline-Bearbeitung, Navigation anpassen), `ux.js`, `palette.js`, `draft.js`, `offer-editor.js`, `version-guard.js`, `customer-dup.js`, `clip.js`, `doc-template.js`.
 
 ## Stand der Funktionen
 - 3.0.0: neue Oberfläche (Kopfleiste, Brotkrumen, Dunkelmodus, Dichte, Tab-Leiste am Handy).
 - 3.1.0: Nachfassen, Statuswechsel in Listen, Rückgängig (`data-undo`, 6 s), Inline-Bearbeitung (Kundenkontakt), Duplikate mit Zusammenführen, Speicherstatus und Konfliktwarnung (Kunden, Dokumentvorlagen), Lesezeichen und «Aus Zwischenablage», Navigation anpassen (Favoriten/Ausblenden, pro Browser in localStorage), erweiterte PDF-Vorlagen (Bezeichnung, Spalten/Bilder/Beschreibungen, Kundennummer, UID, Grussformel).
 - 3.3.0: Datenverschlüsselung (`Crypto`, `FieldCrypt` in `DB::insert/update/all/one`, `FileStore::put/read/plainTemp`, `DataEncryption`, Modi in Einstellungen → Sicherheit, `security_mode` minimal|standard|maximum (3.5.0: «off» heisst «minimal»; Geheimnisse sind in jedem Modus geschützt, `Settings::ENCRYPTED*`), Schema 16 weitet VARCHAR zu TEXT); neue geschützte Spalten in `FieldCrypt::COLUMNS_STANDARD`/`COLUMNS_EXTENDED` eintragen (nie gesuchte/sortierte Felder, Spalte muss TEXT sein) und nie per SQL-`CONCAT`/`LIKE` bearbeiten.
+- 3.6.0: UX-Schicht `assets/js/ux.js` (+ Toast-API in `app.js`, Fehlerseiten); Formulare mit `data-warn-unsaved`, Zeiten mit `<time data-rel>` und ISO-8601-Zeitzone; Details `docs/UX.md`.
 - Nicht im Browser geprüft: Versand der Nachfass-Mail, Konfliktbanner bei gleichzeitiger Änderung, Speicherstatus-Chip.
 
 ## Befehle

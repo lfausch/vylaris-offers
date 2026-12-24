@@ -12,7 +12,7 @@ $v = static fn(string $k) => e($s[$k] ?? '');
 </nav>
 
 <?php if ($tab === 'branding'): include APP_DIR . '/views/admin/settings/branding.php'; elseif ($tab === 'sso'): include APP_DIR . '/views/admin/settings/sso.php'; elseif ($tab === 'security'): include APP_DIR . '/views/admin/settings/security.php'; else: ?>
-<form method="post" action="<?= e(url('admin/settings')) ?>" class="reveal card max-w-4xl"><?= csrf_field() ?>
+<form method="post" data-warn-unsaved action="<?= e(url('admin/settings')) ?>" class="reveal card max-w-4xl"><?= csrf_field() ?>
   <input type="hidden" name="tab" value="<?= e($tab) ?>">
   <div class="grid gap-5 p-5 sm:grid-cols-6 sm:p-6">
   <?php if ($tab === 'company'): ?>

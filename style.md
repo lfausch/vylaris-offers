@@ -182,6 +182,9 @@ Seitenkopf: `partials/page-header.php` (Zurück-Link, Titel, Untertitel, Aktione
 
 ---
 
+### Rückmeldungen und Bewegung (ab 3.6)
+Ladebalken (`#route-progress`, 3 px oben), Offline-Pille (`.net-banner`), Toasts mit Restzeit-Balken (`.toast-time`), Skeletons (`.skeleton`, `.skel-*`), Passwortfeld (`.pw-wrap`, `.pw-meter`), Zähler (`.char-counter`), Nach-oben-Ring (`.to-top`). Bewegung über `--dur-fast/base/slow` (120/200/320 ms) und `--ease-out`; `prefers-reduced-motion` schaltet Balken- und Restzeit-Animationen ab. Keine Klick-Animationen bei Buttons. Details: `docs/UX.md`.
+
 ### Sicherheitsmodi (ab 3.4)
 Einstellungen → Reiter «Sicherheit»: drei Auswahlkarten (Minimal `bx-lock-open-alt`, Standard `bx-lock-alt`, Maximum `bx-shield-quarter`) mit Radio-Auswahl, aktive Karte in Markentönung; darunter Fortschrittsbalken je Bereich. Keine Klick-Animationen.
 

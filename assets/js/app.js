@@ -37,25 +37,49 @@
   };
   const initToasts = (root = document) => {
     $$('.toast', root).forEach((t) => {
+      if (t.dataset.toastReady) return;
+      t.dataset.toastReady = '1';
       const ms = parseInt(t.dataset.timeout || '5000', 10);
+      if (ms <= 0) return;   // dauerhaft: nur manuell schliessen
       let timer = setTimeout(() => dismissToast(t), ms);
-      t.addEventListener('mouseenter', () => clearTimeout(timer));
-      t.addEventListener('mouseleave', () => { timer = setTimeout(() => dismissToast(t), 2500); });
+      let started = Date.now(), left = ms;
+      const tm = document.createElement('span');
+      tm.className = 'toast-time';
+      tm.style.animationDuration = ms + 'ms';
+      if (!reduceMotion) t.appendChild(tm);
+      const pause = () => { clearTimeout(timer); left = Math.max(1500, left - (Date.now() - started)); tm.style.animationPlayState = 'paused'; };
+      const resume = () => { started = Date.now(); timer = setTimeout(() => dismissToast(t), left); tm.style.animationPlayState = 'running'; };
+      t.addEventListener('mouseenter', pause);
+      t.addEventListener('mouseleave', resume);
+      t.addEventListener('focusin', pause);
+      t.addEventListener('focusout', resume);
     });
   };
-  window.toast = (message, type = 'success') => {
+  /* window.toast(text, typ = success|error|warning|info, { timeout: ms (0 = dauerhaft), action: { label, href | onClick } }) */
+  window.toast = (message, type = 'success', opts = {}) => {
     const wrap = $('#toasts');
     if (!wrap) return alert(message);
-    const icons = { success: ['bx-check-circle', 'text-emerald-600 bg-emerald-50'], error: ['bx-error-circle', 'text-rose-600 bg-rose-50'], info: ['bx-info-circle', 'text-sky-600 bg-sky-50'] };
+    const icons = { success: ['bx-check-circle', 'text-emerald-600 bg-emerald-50'], error: ['bx-error-circle', 'text-rose-600 bg-rose-50'], warning: ['bx-error', 'text-amber-600 bg-amber-50'], info: ['bx-info-circle', 'text-sky-600 bg-sky-50'] };
+    // Stapel begrenzen: ältester Hinweis weicht, wenn mehr als 4 offen sind.
+    const open = $$('.toast:not(.is-leaving)', wrap);
+    if (open.length >= 4) dismissToast(open[0]);
     const [icon, cls] = icons[type] || icons.info;
     const el = document.createElement('div');
     el.className = 'toast pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-xl bg-surface p-4 shadow-lift border border-slate-200';
     el.setAttribute('role', type === 'error' ? 'alert' : 'status');
-    el.dataset.timeout = type === 'error' ? '8000' : '4000';
+    el.dataset.timeout = String(opts.timeout !== undefined ? opts.timeout : (type === 'error' || type === 'warning' ? 8000 : 4000));
     el.innerHTML = `<span class="grid size-8 shrink-0 place-items-center rounded-lg ${cls}"><i class="bx ${icon} text-xl"></i></span>
       <p class="flex-1 pt-1 text-sm leading-relaxed text-slate-700"></p>
       <button type="button" class="-mr-1 -mt-1 grid size-8 place-items-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-600" data-toast-close aria-label="Schliessen"><i class="bx bx-x text-xl"></i></button>`;
     $('p', el).textContent = message;
+    if (opts.action && opts.action.label) {
+      const a = document.createElement(opts.action.href ? 'a' : 'button');
+      if (opts.action.href) a.href = opts.action.href; else a.type = 'button';
+      a.className = 'toast-action';
+      a.textContent = opts.action.label;
+      if (opts.action.onClick) a.addEventListener('click', () => { opts.action.onClick(); dismissToast(el); });
+      el.insertBefore(a, $('[data-toast-close]', el));
+    }
     wrap.appendChild(el);
     initToasts(wrap);
   };
@@ -326,7 +350,7 @@
         const icon = $('i', copy);
         const prev = icon ? icon.className : null;
         if (icon) icon.className = 'bx bx-check text-emerald-600';
-        window.toast('Link in die Zwischenablage kopiert.', 'success');
+        window.toast(copy.dataset.copyLabel || 'Link in die Zwischenablage kopiert.', 'success');
         setTimeout(() => { if (icon && prev) icon.className = prev; }, 1600);
       };
       if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, () => window.prompt('Link kopieren:', text));

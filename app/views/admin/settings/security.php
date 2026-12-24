@@ -30,8 +30,8 @@ $modes = [
     </div>
     <label class="mt-4 flex items-start gap-2 text-sm"><input type="checkbox" name="confirm_key" value="1" class="mt-0.5"> <span>Ich habe <code>app/config.php</code> (App-Schlüssel) getrennt vom Backup gesichert. Ohne diesen Schlüssel sind verschlüsselte Daten nicht wiederherstellbar.</span></label>
     <div class="mt-4 flex flex-wrap items-center gap-3">
-      <button class="btn btn-primary" <?= $problem ? 'disabled' : '' ?>><i class="bx bx-transfer"></i> Modus anwenden</button>
-      <?php if (!$status['all_done']): ?><button class="btn btn-secondary" name="resume" value="1" <?= $problem ? 'disabled' : '' ?>><i class="bx bx-play"></i> Umwandlung fortsetzen</button><?php endif; ?>
+      <button class="btn btn-primary" <?= $problem ? 'disabled data-tip="' . e($problem) . '"' : '' ?>><i class="bx bx-transfer"></i> Modus anwenden</button>
+      <?php if (!$status['all_done']): ?><button class="btn btn-secondary" name="resume" value="1" <?= $problem ? 'disabled data-tip="' . e($problem) . '"' : '' ?>><i class="bx bx-play"></i> Umwandlung fortsetzen</button><?php endif; ?>
     </div>
   </form>
 </section>
