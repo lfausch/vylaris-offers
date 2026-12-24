@@ -4,7 +4,7 @@ $bv = static fn(string $k) => e($s[$k] ?? '');
 $hasLogo = Brand::hasUpload('logo');
 $hasFav = Brand::hasUpload('favicon');
 ?>
-<form method="post" action="<?= e(url('admin/settings/branding')) ?>" enctype="multipart/form-data" class="reveal card max-w-4xl"><?= csrf_field() ?>
+<form method="post" data-warn-unsaved action="<?= e(url('admin/settings/branding')) ?>" enctype="multipart/form-data" class="reveal card max-w-4xl"><?= csrf_field() ?>
   <div class="grid gap-5 p-5 sm:grid-cols-6 sm:p-6">
     <div class="sm:col-span-6 rounded-xl bg-slate-50 p-4 text-sm text-slate-600 ring-1 ring-slate-200/70"><i class="bx bx-info-circle align-middle text-slate-400"></i> Das System tritt unter Ihrem eigenen Namen und Erscheinungsbild auf: Administration, Anmeldung, Kundenportal, Offerten, E-Mails und PDF-Dokumente.</div>
 

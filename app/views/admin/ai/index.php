@@ -4,7 +4,7 @@ $subtitle = 'OpenAI-kompatibles Gateway anbinden und Positionen aus Links übern
 include APP_DIR . '/views/partials/page-header.php';
 ?>
 <div class="grid gap-6 xl:grid-cols-3">
-  <form method="post" action="<?= e(url('admin/ai')) ?>" class="reveal card xl:col-span-2" autocomplete="off"><?= csrf_field() ?>
+  <form method="post" data-warn-unsaved action="<?= e(url('admin/ai')) ?>" class="reveal card xl:col-span-2" autocomplete="off"><?= csrf_field() ?>
     <div class="card-header"><h2 class="card-title"><i class="bx bx-bot"></i>Verbindung</h2>
       <span class="badge <?= $ready ? 'badge-emerald' : 'badge-slate' ?>"><?= $ready ? 'aktiv' : 'inaktiv' ?></span></div>
     <div class="grid gap-4 p-5 sm:grid-cols-2 sm:p-6">

@@ -21,7 +21,7 @@ $filters['fulfilled'] = 'Geliefert';
 </div>
 <div class="reveal card overflow-hidden">
   <?php if (!$orders): ?>
-    <div class="empty-state"><i class="bx bx-package"></i><p class="font-semibold text-slate-900">Keine Aufträge</p><p class="mt-1 text-sm text-slate-500">Hier erscheinen angenommene Offerten.</p></div>
+<?php $icon = 'bx-package'; $title = 'Keine Aufträge'; $text = $q || ($status !== 'active' && $status !== '') ? 'Mit diesen Filtern gibt es keine Treffer.' : 'Hier erscheinen angenommene Offerten.'; $filtered = (bool) ($q || ($status !== 'active' && $status !== '')); include APP_DIR . '/views/partials/empty-state.php'; ?>
   <?php else: ?>
   <div class="overflow-x-auto">
     <table class="table">

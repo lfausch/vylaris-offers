@@ -401,5 +401,11 @@ $eq('UX: Fehlerseite mit Behebung je Status', str_contains($errView, '429') && s
 $eq('UX: Relative Zeit mit ISO-Zeitzone', str_contains((string) file_get_contents(APP_DIR . '/views/partials/timeline.php'), "date('c'") && str_contains($ux, 'data-rel'), true);
 $eq('UX: Dokumentation vorhanden', is_file(ROOT_DIR_UX . '/docs/UX.md'), true);
 
+// 3.6.1 – leere Zustände, weitere Änderungswarnungen
+$es = (string) file_get_contents(APP_DIR . '/views/partials/empty-state.php');
+$eq('Leerer Zustand: Filter zurücksetzen und Aktion', str_contains($es, 'Filter zurücksetzen') && str_contains($es, '$actionHref'), true);
+$eq('Leerer Zustand: in Listen eingesetzt', count(array_filter(['offers', 'orders', 'invoices', 'customers', 'audit'], fn($v) => str_contains((string) file_get_contents(APP_DIR . "/views/admin/$v/index.php"), 'partials/empty-state.php'))), 5);
+$eq('Änderungswarnung in weiteren Formularen', count(array_filter(['doc-templates/form', 'users/profile', 'settings/branding', 'ai/index', 'settings/sso'], fn($v) => str_contains((string) file_get_contents(APP_DIR . "/views/admin/$v.php"), 'data-warn-unsaved'))), 5);
+
 echo "\n$pass bestanden, $fail fehlgeschlagen\n";
 exit($fail ? 1 : 0);

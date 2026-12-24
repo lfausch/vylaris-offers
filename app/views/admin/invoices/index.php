@@ -19,7 +19,7 @@ $filters = ['' => 'Alle', 'draft' => 'Entwürfe', 'sent' => 'Offen', 'overdue' =
 </div>
 <div class="reveal card overflow-hidden">
   <?php if (!$invoices): ?>
-    <div class="empty-state"><i class="bx bx-receipt"></i><p class="font-semibold text-slate-900">Keine Rechnungen</p><p class="mt-1 text-sm text-slate-500">Öffnen Sie einen Auftrag und wählen Sie „Rechnung erstellen“.</p></div>
+<?php $icon = 'bx-receipt'; $title = 'Keine Rechnungen'; $text = $status || $q ? 'Mit diesen Filtern gibt es keine Treffer.' : 'Öffnen Sie einen Auftrag und wählen Sie „Rechnung erstellen“.'; $filtered = (bool) ($status || $q); include APP_DIR . '/views/partials/empty-state.php'; ?>
   <?php else: ?>
   <div class="overflow-x-auto">
     <table class="table">

@@ -1,6 +1,6 @@
 # CLAUDE.md – VylarisOffers
 
-Kontext für neue Sessions. Stand: Version 3.6.0 (2026-12-24).
+Kontext für neue Sessions. Stand: Version 3.6.1 (2026-12-24).
 
 ## Projekt
 - Deutschsprachiges Offerten-, Auftrags- und Rechnungssystem, PHP 8.3 + MySQL/MariaDB, **ohne Framework**, läuft auf Plesk (Schweiz, MWST, QR-Rechnung).
@@ -36,7 +36,7 @@ Kontext für neue Sessions. Stand: Version 3.6.0 (2026-12-24).
 - 3.0.0: neue Oberfläche (Kopfleiste, Brotkrumen, Dunkelmodus, Dichte, Tab-Leiste am Handy).
 - 3.1.0: Nachfassen, Statuswechsel in Listen, Rückgängig (`data-undo`, 6 s), Inline-Bearbeitung (Kundenkontakt), Duplikate mit Zusammenführen, Speicherstatus und Konfliktwarnung (Kunden, Dokumentvorlagen), Lesezeichen und «Aus Zwischenablage», Navigation anpassen (Favoriten/Ausblenden, pro Browser in localStorage), erweiterte PDF-Vorlagen (Bezeichnung, Spalten/Bilder/Beschreibungen, Kundennummer, UID, Grussformel).
 - 3.3.0: Datenverschlüsselung (`Crypto`, `FieldCrypt` in `DB::insert/update/all/one`, `FileStore::put/read/plainTemp`, `DataEncryption`, Modi in Einstellungen → Sicherheit, `security_mode` minimal|standard|maximum (3.5.0: «off» heisst «minimal»; Geheimnisse sind in jedem Modus geschützt, `Settings::ENCRYPTED*`), Schema 16 weitet VARCHAR zu TEXT); neue geschützte Spalten in `FieldCrypt::COLUMNS_STANDARD`/`COLUMNS_EXTENDED` eintragen (nie gesuchte/sortierte Felder, Spalte muss TEXT sein) und nie per SQL-`CONCAT`/`LIKE` bearbeiten.
-- 3.6.0: UX-Schicht `assets/js/ux.js` (+ Toast-API in `app.js`, Fehlerseiten); Formulare mit `data-warn-unsaved`, Zeiten mit `<time data-rel>` und ISO-8601-Zeitzone; Details `docs/UX.md`.
+- 3.6.0: UX-Schicht `assets/js/ux.js` (+ Toast-API in `app.js`, Fehlerseiten); Formulare mit `data-warn-unsaved`, Zeiten mit `<time data-rel>` und ISO-8601-Zeitzone; Details `docs/UX.md`. 3.6.1: Partial `empty-state.php` für leere Listen.
 - Nicht im Browser geprüft: Versand der Nachfass-Mail, Konfliktbanner bei gleichzeitiger Änderung, Speicherstatus-Chip.
 
 ## Befehle

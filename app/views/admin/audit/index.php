@@ -27,7 +27,7 @@ $qs = static fn (array $o = []) => http_build_query(array_filter(array_merge(['a
         <td class="whitespace-nowrap px-4 py-2.5 text-slate-400"><?= e($r['ip'] ?? '') ?></td>
       </tr>
     <?php endforeach; ?>
-    <?php if (!$rows): ?><tr><td colspan="5" class="px-4 py-10 text-center text-slate-400">Keine Einträge.</td></tr><?php endif; ?>
+    <?php if (!$rows): ?><tr><td colspan="5"><?php $icon = 'bx-list-check'; $title = 'Keine Einträge'; $text = $action ? 'Für diesen Filter gibt es keine Protokolleinträge.' : 'Es wurden noch keine Ereignisse protokolliert.'; $filtered = (bool) $action; include APP_DIR . '/views/partials/empty-state.php'; ?></td></tr><?php endif; ?>
     </tbody>
   </table>
 </div>

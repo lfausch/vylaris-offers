@@ -21,11 +21,7 @@ $filters = ['' => 'Alle'] + array_map(static fn($s) => $s[0], Status::OFFER);
 
 <div class="reveal card overflow-hidden">
   <?php if (!$offers): ?>
-    <div class="empty-state"><i class="bx bx-file-blank"></i>
-      <p class="font-semibold text-slate-900">Keine Offerten gefunden</p>
-      <p class="mt-1 text-sm text-slate-500"><?= $status || $q ? 'Passen Sie die Filter an.' : 'Erstellen Sie Ihre erste Offerte.' ?></p>
-      <?php if (!$status && !$q): ?><a href="<?= e(url('admin/offers/new')) ?>" class="btn btn-primary mt-5"><i class="bx bx-plus"></i>Neue Offerte</a><?php endif; ?>
-    </div>
+    <?php $icon = 'bx-file-blank'; $title = 'Keine Offerten gefunden'; $text = $status || $q ? 'Mit diesen Filtern gibt es keine Treffer.' : 'Erstellen Sie Ihre erste Offerte.'; $filtered = (bool) ($status || $q); $actionHref = url('admin/offers/new'); $actionLabel = 'Neue Offerte'; include APP_DIR . '/views/partials/empty-state.php'; ?>
   <?php else: ?>
   <div class="overflow-x-auto">
     <table class="table">

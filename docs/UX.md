@@ -16,6 +16,7 @@ Architekturentscheidungen: Die Anwendung bleibt serverseitig gerendert (PHP, Tai
 | Nach oben mit Lesefortschritt | ab 600 px Scrolltiefe, Ring zeigt die tatsächliche Position | `ux.js` |
 | Toasts | `window.toast(text, 'success'|'error'|'warning'|'info', { timeout, action: { label, href|onClick } })`, Restzeit-Balken, Pause bei Hover/Fokus, höchstens 4 gleichzeitig | `app.js` |
 | Skeletons | `.skeleton`, `.skel-line`, `.skel-row`, `.skel-circle`; verzögert in der Befehlspalette | `app.css`, `palette.js` |
+| Leere Zustände | `partials/empty-state.php` (Variablen siehe Kopfkommentar); `$filtered` zeigt «Filter zurücksetzen» | `empty-state.php` |
 | Fehlerseiten | je Status Hinweis zur Behebung, «Erneut versuchen», Fehlernummer kopieren | `views/errors/error.php` |
 
 ## Regeln

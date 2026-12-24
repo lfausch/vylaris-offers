@@ -4,7 +4,7 @@ $issuer = (string) Settings::get('sso_issuer', '');
 $hasClient = trim((string) Settings::get('sso_client_id', '')) !== '';
 $disc = json_decode((string) Settings::get('sso_discovery', ''), true);
 ?>
-<form method="post" action="<?= e(url('admin/sso')) ?>" class="reveal card mt-6 max-w-4xl"><?= csrf_field() ?>
+<form method="post" data-warn-unsaved action="<?= e(url('admin/sso')) ?>" class="reveal card mt-6 max-w-4xl"><?= csrf_field() ?>
   <div class="grid gap-5 p-5 sm:grid-cols-6 sm:p-6">
     <label class="flex cursor-pointer items-start gap-3 rounded-xl bg-slate-50 p-4 ring-1 ring-slate-200/70 sm:col-span-6">
       <input type="checkbox" class="checkbox mt-0.5" name="sso_enabled" value="1" <?= Settings::get('sso_enabled') === '1' ? 'checked' : '' ?>>

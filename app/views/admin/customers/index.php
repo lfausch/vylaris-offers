@@ -14,11 +14,7 @@ include APP_DIR . '/views/partials/page-header.php';
     <button class="btn btn-secondary" data-no-loading>Suchen</button>
   </form>
   <?php if (!$customers): ?>
-    <div class="empty-state"><i class="bx bx-group"></i>
-      <p class="font-semibold text-slate-900"><?= $q !== '' ? 'Keine Treffer' : 'Noch keine Kunden' ?></p>
-      <p class="mt-1 text-sm text-slate-500"><?= $q !== '' ? 'Versuchen Sie einen anderen Suchbegriff.' : 'Legen Sie Ihren ersten Kunden an, um Offerten zu erstellen.' ?></p>
-      <?php if ($q === ''): ?><a href="<?= e(url('admin/customers/new')) ?>" class="btn btn-primary mt-5"><i class="bx bx-user-plus"></i>Kunde anlegen</a><?php endif; ?>
-    </div>
+    <?php $icon = 'bx-group'; $title = $q !== '' ? 'Keine Treffer' : 'Noch keine Kunden'; $text = $q !== '' ? 'Versuchen Sie einen anderen Suchbegriff.' : 'Legen Sie Ihren ersten Kunden an, um Offerten zu erstellen.'; $filtered = $q !== ''; $actionHref = url('admin/customers/new'); $actionLabel = 'Kunde anlegen'; $actionIcon = 'bx-user-plus'; include APP_DIR . '/views/partials/empty-state.php'; ?>
   <?php else: ?>
   <div class="overflow-x-auto">
     <table class="table">

@@ -4,7 +4,7 @@ $subtitle = e($user['email']) . ' · ' . ($user['role'] === 'admin' ? 'Administr
 $scripts = ['js/passkey.js'];
 include APP_DIR . '/views/partials/page-header.php';
 ?>
-<form method="post" action="<?= e(url('admin/profile')) ?>" class="reveal card max-w-2xl"><?= csrf_field() ?>
+<form method="post" data-warn-unsaved action="<?= e(url('admin/profile')) ?>" class="reveal card max-w-2xl"><?= csrf_field() ?>
   <div class="grid gap-5 p-5 sm:p-6">
     <div><label class="label" for="name">Name</label><input class="input" id="name" name="name" value="<?= e($user['name']) ?>" required maxlength="120"></div>
     <div class="rounded-xl bg-slate-50 p-4 ring-1 ring-slate-200/70">

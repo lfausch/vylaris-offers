@@ -13,7 +13,7 @@ $hasLogo = Brand::logoPath() !== null;
 <?php if (!empty($error)): ?>
   <div class="reveal mb-6 flex gap-3 rounded-xl bg-rose-50 p-4 text-sm text-rose-800 ring-1 ring-rose-200" role="alert"><i class="bx bx-error-circle text-xl"></i><p><?= e($error) ?></p></div>
 <?php endif; ?>
-<form method="post" action="<?= e(url($isNew ? 'admin/doc-templates' : 'admin/doc-templates/' . $tpl['id'])) ?>" id="tpl-form"<?= !$isNew ? ' data-version-url="' . e(url('admin/version/doc_template/' . (int) $tpl['id'])) . '" data-version="' . e((string) ($tpl['updated_at'] ?? '')) . '"' : '' ?> class="grid gap-6 xl:grid-cols-5" data-preview="<?= e(url('admin/doc-templates/preview')) ?>" data-brand="<?= e($brand) ?>">
+<form method="post" data-warn-unsaved action="<?= e(url($isNew ? 'admin/doc-templates' : 'admin/doc-templates/' . $tpl['id'])) ?>" id="tpl-form"<?= !$isNew ? ' data-version-url="' . e(url('admin/version/doc_template/' . (int) $tpl['id'])) . '" data-version="' . e((string) ($tpl['updated_at'] ?? '')) . '"' : '' ?> class="grid gap-6 xl:grid-cols-5" data-preview="<?= e(url('admin/doc-templates/preview')) ?>" data-brand="<?= e($brand) ?>">
   <?= csrf_field() ?>
   <?php if (!$isNew): ?><input type="hidden" name="_v" value="<?= e((string) ($tpl['updated_at'] ?? '')) ?>"><?php endif; ?>
   <div class="min-w-0 space-y-6 xl:col-span-2">

@@ -2,6 +2,17 @@
 
 Format: pro Version ein Abschnitt `## <Version> – <Datum>` mit Unterabschnitten `### Neu`, `### Verbessert`, `### Behoben`, `### Hinweis`. Einträge sind Aufzählungspunkte; `**fett**` und `` `Code` `` sind erlaubt. Die neueste Version steht oben. Der Inhalt wird Mitarbeitenden beim ersten Anmelden nach einem Update angezeigt.
 
+## 3.6.1 – 2026-12-24
+
+### Neu
+- **Leere Listen mit nächstem Schritt:** Ein gemeinsamer Baustein für leere Zustände (Symbol, Titel, Erklärung). Bei Suche oder Filter ohne Treffer bietet er «Filter zurücksetzen» an, sonst die passende Aktion (z. B. «Neue Offerte»). Eingesetzt in Offerten, Aufträgen, Rechnungen, Kunden und Protokoll.
+
+### Verbessert
+- Warnung bei ungespeicherten Änderungen jetzt auch in Dokumentvorlagen, Profil, Branding, KI-Einstellungen und SSO.
+
+### Hinweis
+- Keine Datenbankänderung.
+
 ## 3.6.0 – 2026-12-24
 
 ### Neu
