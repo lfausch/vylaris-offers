@@ -9,7 +9,7 @@ final class OfferController
         Auth::requireUser();
         OfferService::sweepExpired();
         $status = input_str('status', 20);
-        $q = input_str('q', 100);
+        $q = search_off() ? '' : input_str('q', 100);
         $where = ['1=1'];
         $params = [];
         $owner = (string) Responsibility::filter(input_str('owner', 12), 'o.created_by', $where, $params, false);
@@ -175,7 +175,10 @@ final class OfferController
 
     private function editor(array $form, array $errors, ?array $from, ?string $error = null, ?array $copyOf = null): never
     {
-        $customers = DB::all('SELECT id, customer_no, company, first_name, last_name, email, street, zip, city, country FROM customers ORDER BY COALESCE(NULLIF(company,\'\'), last_name), first_name');
+        $customers = DB::all('SELECT id, customer_no, company, first_name, last_name, email, street, zip, city, country FROM customers ORDER BY id');
+        if (!search_off()) {
+            usort($customers, static fn($a, $b) => strcasecmp(customer_name($a), customer_name($b)));
+        }
         $customerData = [];
         foreach ($customers as $c) {
             $customerData[$c['id']] = [

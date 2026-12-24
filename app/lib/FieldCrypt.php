@@ -19,14 +19,53 @@ final class FieldCrypt
         'offers'    => ['response_note'],
     ];
 
-    /** Zusätzlich im Modus «Maximum». Nur Spalten, nach denen nie per SQL gesucht oder sortiert wird (Typ TEXT/LONGTEXT, ab Schema 16). */
+    /** Zusätzlich im Modus «Maximum»: alle Personen- und Inhaltsfelder. Suche und Sortierung sind in diesem Modus abgeschaltet (siehe search_off()).
+     *  Unverschlüsselt bleiben nur technische Felder, die Berechnungen und Abläufe brauchen (Nummern, Beträge, Daten, Status, Verknüpfungen).
+     *  Spalten müssen TEXT/LONGTEXT sein (ab Schema 17). Suche nach Kunden-E-Mail läuft über findRow(). */
     public const COLUMNS_EXTENDED = [
-        'customers'       => ['phone', 'mobile', 'website', 'vat_id', 'address_extra'],
-        'offers'          => ['customer_snapshot', 'delivery_address', 'signer_name', 'signer_email', 'response_name'],
-        'invoices'        => ['customer_snapshot', 'delivery_address', 'payment_note'],
-        'orders'          => ['customer_message', 'access_info', 'download_url', 'delivery_email', 'ship_company', 'ship_name', 'ship_street', 'ship_extra'],
-        'portal_messages' => ['body'],
+        'customers'        => ['company', 'first_name', 'last_name', 'street', 'zip', 'city', 'email', 'phone', 'mobile', 'website', 'vat_id', 'address_extra'],
+        'offers'           => ['title', 'intro', 'footer', 'customer_snapshot', 'delivery_address', 'signer_name', 'signer_email', 'response_name'],
+        'offer_items'      => ['title', 'description'],
+        'invoices'         => ['title', 'intro', 'footer', 'payment_info', 'customer_snapshot', 'delivery_address', 'payment_note'],
+        'invoice_items'    => ['title', 'description'],
+        'invoice_payments' => ['reference', 'note'],
+        'orders'           => ['title', 'customer_message', 'access_info', 'download_url', 'delivery_email', 'ship_company', 'ship_name', 'ship_street', 'ship_extra', 'ship_zip', 'ship_city'],
+        'status_history'   => ['note'],
+        'portal_messages'  => ['body'],
     ];
+
+    /** Maximum: Suche und Sortierung nach Inhalten sind nicht möglich (alles verschlüsselt). */
+    public static function searchOff(): bool
+    {
+        return self::enabled() && self::mode() === 'maximum';
+    }
+
+    /**
+     * Zeile anhand eines (möglicherweise verschlüsselten) Spaltenwerts finden, z. B. Kunde per E-Mail.
+     * Erst direkter Vergleich (Klartext), dann Abgleich der verschlüsselten Zeilen nach Entschlüsselung (ohne Gross-/Kleinschreibung).
+     * $where nutzt nur «?»-Platzhalter.
+     */
+    public static function findRow(string $table, string $col, string $value, string $where = '1=1', array $params = [], ?int $exceptId = null): ?array
+    {
+        $value = trim($value);
+        if ($value === '' || !preg_match('/^[a-z_]+$/', $table . $col)) {
+            return null;
+        }
+        $ex = $exceptId !== null ? ' AND id <> ?' : '';
+        $p = array_merge([$value], $params, $exceptId !== null ? [$exceptId] : []);
+        $row = DB::one("SELECT * FROM `$table` WHERE `$col` = ? AND ($where)$ex LIMIT 1", $p);
+        if ($row) {
+            return $row;
+        }
+        $p = array_merge($params, $exceptId !== null ? [$exceptId] : []);
+        $want = mb_strtolower($value);
+        foreach (DB::run("SELECT id, `$col` AS v FROM `$table` WHERE `$col` LIKE 'v1:%' AND ($where)$ex", $p)->fetchAll() as $r) {
+            if (mb_strtolower(trim((string) Crypto::decryptOrKeep((string) $r['v']))) === $want) {
+                return DB::one("SELECT * FROM `$table` WHERE id = ?", [(int) $r['id']]);
+            }
+        }
+        return null;
+    }
 
     /** Alle jemals verschlüsselbaren Spalten (zum Lesen und für die Umwandlung). */
     public static function allColumns(): array

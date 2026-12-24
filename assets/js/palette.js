@@ -5,6 +5,7 @@
   const searchUrl = me?.dataset.searchUrl || '';
   const base = (me?.dataset.base || '/').replace(/\/?$/, '/');
   const isAdmin = me?.dataset.admin === '1';
+  const searchOff = me?.dataset.searchOff === '1';   // Sicherheitsmodus «Maximum»: keine Inhaltssuche
   const mac = /Mac|iPhone|iPad/.test(navigator.platform);
   const MOD = mac ? '⌘' : 'Strg';
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -109,6 +110,7 @@
       html += head('Schnellzugriff');
       ACTIONS.slice(0, 7).forEach((a) => { html += row({ t: a.t, u: a.u }, a.i, '', a.hint); });
     } else {
+      if (searchOff) html += '<p class="mx-3 mb-1 mt-2 flex items-center gap-2 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-500"><i class="bx bx-lock-alt text-base"></i>Die Suche in Kunden und Dokumenten ist im Sicherheitsmodus «Maximum» deaktiviert.</p>';
       groups.forEach((g) => {
         html += head(g.label);
         g.items.forEach((r) => { html += row({ t: r.title, u: r.url.replace(base, ''), abs: r.url }, g.icon, r.sub, ''); });
@@ -133,7 +135,7 @@
   const refresh = async () => {
     const q = input.value.trim();
     const mine = ++token;
-    if (q.length < 2) { render(local(q), []); return; }
+    if (q.length < 2 || searchOff) { render(local(q), []); return; }
     // Verzögerter Platzhalter, nur wenn die Serverantwort wirklich auf sich warten lässt.
     const skel = setTimeout(() => {
       if (mine !== token) return;

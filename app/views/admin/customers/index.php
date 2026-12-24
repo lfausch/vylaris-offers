@@ -9,9 +9,9 @@ include APP_DIR . '/views/partials/page-header.php';
   <form method="get" class="flex gap-2 border-b border-slate-100 p-4 sm:px-6" role="search">
     <div class="relative flex-1">
       <i class="bx bx-search pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-lg text-slate-400"></i>
-      <input class="input pl-10" type="search" name="q" value="<?= e($q) ?>" placeholder="Name, Firma, E-Mail, Ort oder Kunden-Nr. suchen …">
+      <input class="input pl-10" type="search" name="q" value="<?= e($q) ?>" placeholder="<?= search_off() ? 'Suche im Modus «Maximum» deaktiviert' : 'Name, Firma, E-Mail, Ort oder Kunden-Nr. suchen …' ?>"<?= search_disabled_attrs() ?>>
     </div>
-    <button class="btn btn-secondary" data-no-loading>Suchen</button>
+    <button class="btn btn-secondary" data-no-loading<?= search_disabled_attrs() ?>>Suchen</button>
   </form>
   <?php if (!$customers): ?>
     <?php $icon = 'bx-group'; $title = $q !== '' ? 'Keine Treffer' : 'Noch keine Kunden'; $text = $q !== '' ? 'Versuchen Sie einen anderen Suchbegriff.' : 'Legen Sie Ihren ersten Kunden an, um Offerten zu erstellen.'; $filtered = $q !== ''; $actionHref = url('admin/customers/new'); $actionLabel = 'Kunde anlegen'; $actionIcon = 'bx-user-plus'; include APP_DIR . '/views/partials/empty-state.php'; ?>

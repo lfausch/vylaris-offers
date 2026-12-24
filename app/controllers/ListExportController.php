@@ -17,7 +17,7 @@ final class ListExportController
     {
         $user = $type === 'customers' ? Auth::requireAdmin() : Auth::requireUser();
         $status = input_str('status', 20);
-        $q = input_str('q', 100);
+        $q = search_off() ? '' : input_str('q', 100);
         $n = static fn($v) => number_format((float) $v, 2, '.', '');
         $stamp = date('Ymd');
         $where = ['1=1'];

@@ -2,6 +2,20 @@
 
 Format: pro Version ein Abschnitt `## <Version> – <Datum>` mit Unterabschnitten `### Neu`, `### Verbessert`, `### Behoben`, `### Hinweis`. Einträge sind Aufzählungspunkte; `**fett**` und `` `Code` `` sind erlaubt. Die neueste Version steht oben. Der Inhalt wird Mitarbeitenden beim ersten Anmelden nach einem Update angezeigt.
 
+## 3.7.0 – 2026-12-24
+
+### Neu
+- **Modus «Maximum» verschlüsselt jetzt alles Inhaltliche:** Namen, Firma, Adresse und E-Mail der Kunden, Titel, Einleitungs- und Schlusstexte, Positionen (Titel und Beschreibung) von Offerten, Aufträgen und Rechnungen, Lieferdaten, Zahlungsreferenzen und -notizen, Verlaufsnotizen und Portal-Nachrichten. Bestehende Daten werden beim Wechsel wie bisher automatisch und verlustfrei umgewandelt (mit Backup vorab), in beide Richtungen.
+- **Suche und Sortierung sind im Modus «Maximum» abgeschaltet:** Die Suchfelder in Offerten, Aufträgen, Rechnungen und Kunden sind ausgegraut, ebenso die Inhaltssuche in der Befehlspalette (Strg K, Befehle bleiben nutzbar). Listen und Auswahlen erscheinen in Erfassungsreihenfolge.
+
+### Verbessert
+- Anmeldung im Kundenportal, Duplikatprüfung der Kunden-E-Mail, Anfragen-Zuordnung und Versandsperre (Datenschutz) funktionieren auch mit verschlüsselter E-Mail-Adresse (Abgleich nach Entschlüsselung, Gross-/Kleinschreibung egal).
+- Der Setup-Assistent legt Spalten für den Modus «Maximum» von Anfang an passend an.
+
+### Hinweis
+- Schema 17: Die Indizes auf Kunden-E-Mail und Kundenname entfallen, die Eindeutigkeit der E-Mail prüft die Anwendung. Unverschlüsselt bleiben nur technische Felder, die Berechnungen und Abläufe brauchen (Nummern, Beträge, Daten, Status), sowie Anfragen, E-Mail- und Aktivitätsprotokoll.
+- Der Wechsel in einen anderen Modus startet nur auf ausdrückliche Bestätigung unter Einstellungen → Sicherheit; vorher wird ein Datenbank-Backup erstellt. Bestehende Installationen bleiben im bisherigen Modus, bis jemand wechselt.
+
 ## 3.6.1 – 2026-12-24
 
 ### Neu

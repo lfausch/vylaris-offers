@@ -10,7 +10,7 @@ declare(strict_types=1);
 
 define('APP_ROOT', __DIR__);
 define('APP_DIR', __DIR__ . '/app');
-define('APP_VERSION', '3.6.1');
+define('APP_VERSION', '3.7.0');
 
 $configFile = APP_DIR . '/config.php';
 $lockFile = APP_ROOT . '/storage/install.lock';
@@ -480,6 +480,7 @@ if (!$locked && $_SERVER['REQUEST_METHOD'] === 'POST') {
                     $pdo->exec($sql);
                 }
                 Schema::seed($pdo);
+                Schema::migrate($pdo);   // ab Schema 17: Spalten für den Modus «Maximum» als TEXT, ohne Indizes auf verschlüsselten Spalten
 
                 $settings = array_intersect_key($cfg['app'], array_flip(['company_name', 'brand_name', 'brand_color', 'company_email', 'company_street', 'company_zip', 'company_city', 'company_country', 'company_phone', 'company_vat_id', 'currency', 'number_style', 'mwst_liable', 'mwst_method', 'mwst_saldo_rate', 'mwst_period']));
                 $settings += array_intersect_key($cfg['mail'] ?? [], array_flip(['mail_transport', 'smtp_host', 'smtp_port', 'smtp_encryption', 'smtp_user', 'smtp_pass', 'mail_from_email', 'mail_from_name']));

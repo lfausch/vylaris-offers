@@ -188,7 +188,7 @@ Ladebalken (`#route-progress`, 3 px oben), Offline-Pille (`.net-banner`), Toasts
 Leere Zustände: Partial `partials/empty-state.php` (Icon in Kachel, Titel, Text, eine Aktion; bei Filter «Filter zurücksetzen»).
 
 ### Sicherheitsmodi (ab 3.4)
-Einstellungen → Reiter «Sicherheit»: drei Auswahlkarten (Minimal `bx-lock-open-alt`, Standard `bx-lock-alt`, Maximum `bx-shield-quarter`) mit Radio-Auswahl, aktive Karte in Markentönung; darunter Fortschrittsbalken je Bereich. Keine Klick-Animationen.
+Einstellungen → Reiter «Sicherheit»: drei Auswahlkarten (Minimal `bx-lock-open-alt`, Standard `bx-lock-alt`, Maximum `bx-shield-quarter`) mit Radio-Auswahl, aktive Karte in Markentönung; darunter Fortschrittsbalken je Bereich. Keine Klick-Animationen. Im Modus «Maximum» sind Suchfelder und Suchknopf deaktiviert (`search_disabled_attrs()`: `disabled`, Platzhalter «Suche im Modus «Maximum» deaktiviert», Tooltip); die Befehlspalette zeigt einen Hinweis mit `bx-lock-alt`, Befehle bleiben nutzbar.
 
 ## 5. Layouts und Seitentypen
 

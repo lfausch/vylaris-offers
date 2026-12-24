@@ -102,7 +102,7 @@ final class InquiryService
     /** Bestehenden Kunden (gleiche E-Mail) wiederverwenden oder neu anlegen (ohne Portalzugang, ohne Daten zu überschreiben). */
     private static function customerFor(array $d): ?int
     {
-        $c = DB::one('SELECT * FROM customers WHERE email = ?', [$d['email']]);
+        $c = FieldCrypt::findRow('customers', 'email', (string) $d['email']);
         if ($c) {
             return CustomerPrivacy::isBlocked($c) ? null : (int) $c['id'];
         }

@@ -7,6 +7,9 @@ final class SearchController
     public function query(): void
     {
         Auth::requireUser();
+        if (search_off()) {
+            json_response(['ok' => true, 'groups' => [], 'disabled' => true]);
+        }
         $q = input_str('q', 80);
         if (mb_strlen($q) < 2) {
             json_response(['ok' => true, 'groups' => []]);

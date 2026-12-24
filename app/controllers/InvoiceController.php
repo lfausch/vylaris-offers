@@ -9,7 +9,7 @@ final class InvoiceController
         Auth::requireUser();
         SubscriptionService::runIfDue();
         $status = input_str('status', 20);
-        $q = input_str('q', 100);
+        $q = search_off() ? '' : input_str('q', 100);
         $where = ['1=1'];
         $params = [];
         if ($status === 'overdue') {

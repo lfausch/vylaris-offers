@@ -253,8 +253,23 @@ function parse_number(mixed $value): float
  * Suchbedingung über mehrere Spalten mit eindeutigen Platzhaltern
  * (native Prepared Statements erlauben keinen mehrfach verwendeten Namen).
  */
+/** Modus «Maximum»: Suche und Sortierung nach Inhalten sind abgeschaltet, weil alles verschlüsselt ist. */
+function search_off(): bool
+{
+    return FieldCrypt::searchOff();
+}
+
+/** HTML-Attribute für ein deaktiviertes Suchfeld (leer, wenn die Suche verfügbar ist). */
+function search_disabled_attrs(): string
+{
+    return search_off() ? ' disabled aria-disabled="true" title="Im Sicherheitsmodus «Maximum» deaktiviert: Daten sind verschlüsselt."' : '';
+}
+
 function search_clause(array $columns, string $term, array &$params): string
 {
+    if (search_off()) {
+        return '1=1';
+    }
     $parts = [];
     foreach (array_values($columns) as $i => $col) {
         $params[":q$i"] = '%' . addcslashes($term, '%_\\') . '%';

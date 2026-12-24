@@ -6,7 +6,7 @@ declare(strict_types=1);
 
 final class Schema
 {
-    public const VERSION = 16;
+    public const VERSION = 17;
 
     public static function statements(): array
     {
@@ -697,7 +697,14 @@ final class Schema
         foreach (['offer_items', 'invoice_items', 'item_templates'] as $imgTable) {
             $add($imgTable, 'image', 'CHAR(32) NULL');
         }
-        // v16: Spalten, die im Sicherheitsmodus «Maximum» verschlüsselt werden können, müssen Chiffretext fassen (TEXT).
+        // v17: Indizes auf Spalten, die im Modus «Maximum» verschlüsselt werden (Chiffretext ist zufällig, ein Index brächte nichts
+        // und TEXT-Spalten lassen sich nicht ohne Präfixlänge indizieren). Eindeutigkeit der Kunden-E-Mail prüft CustomerController.
+        foreach ([['customers', 'uq_customers_email'], ['customers', 'idx_customers_name']] as [$ixTable, $ixName]) {
+            if ($pdo->query("SHOW INDEX FROM `$ixTable` WHERE Key_name = '$ixName'")->fetch()) {
+                $pdo->exec("ALTER TABLE `$ixTable` DROP INDEX `$ixName`");
+            }
+        }
+        // v16/v17: Spalten, die im Sicherheitsmodus «Maximum» verschlüsselt werden können, müssen Chiffretext fassen (TEXT).
         foreach (FieldCrypt::COLUMNS_EXTENDED as $wTable => $wCols) {
             foreach ($wCols as $wCol) {
                 $wc = $pdo->query("SHOW COLUMNS FROM `$wTable` LIKE '$wCol'")->fetch();

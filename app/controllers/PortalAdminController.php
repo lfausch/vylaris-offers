@@ -24,7 +24,7 @@ final class PortalAdminController
         };
         $customers = DB::all("SELECT id, customer_no, first_name, last_name, company, email, portal_enabled, last_portal_login_at, restricted_at,
                 (SELECT COUNT(*) FROM portal_messages m WHERE m.customer_id = customers.id AND m.direction = 'in' AND m.read_at IS NULL) AS unread
-            FROM customers WHERE anonymized_at IS NULL AND $where ORDER BY last_name, company LIMIT 300");
+            FROM customers WHERE anonymized_at IS NULL AND $where ORDER BY " . (search_off() ? 'id' : 'last_name, company') . ' LIMIT 300');
         view('admin/portal/index', compact('q', 'diag', 'checks', 'stats', 'mailLog', 'customers', 'filter'));
     }
 
@@ -50,7 +50,7 @@ final class PortalAdminController
         if (!valid_email($email)) {
             return [['err', 'Das ist keine gültige E-Mail-Adresse.']];
         }
-        $c = DB::one('SELECT * FROM customers WHERE email = ?', [$email]);
+        $c = FieldCrypt::findRow('customers', 'email', $email);
         if (!$c) {
             $out[] = ['err', 'Kein Kunde mit dieser E-Mail-Adresse. Die Anmeldung verlangt exakt die beim Kunden hinterlegte Adresse (gross/klein egal). Das Portal verrät dem Besucher bewusst nicht, ob eine Adresse existiert.'];
             return $out;

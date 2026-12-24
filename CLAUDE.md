@@ -1,6 +1,6 @@
 # CLAUDE.md – VylarisOffers
 
-Kontext für neue Sessions. Stand: Version 3.6.1 (2026-12-24).
+Kontext für neue Sessions. Stand: Version 3.7.0 (2026-12-24).
 
 ## Projekt
 - Deutschsprachiges Offerten-, Auftrags- und Rechnungssystem, PHP 8.3 + MySQL/MariaDB, **ohne Framework**, läuft auf Plesk (Schweiz, MWST, QR-Rechnung).
@@ -26,7 +26,7 @@ Kontext für neue Sessions. Stand: Version 3.6.1 (2026-12-24).
 
 ## Aufbau
 - `index.php` Router (`$r->get/post`, Parameter `{id}`/`{type}`), `app/controllers`, `app/services`, `app/lib` (u. a. `DB`, `Settings`, `Audit`, `History`), `app/views` (Layouts `admin`, `minimal`), `assets/js`, `assets/css/app.css`, `tests/run.php`, `setup.php` (Installationsassistent), `docs`.
-- Schema: `Schema::migrate`, lazy, aktuell VERSION 16 (ab 3.4.0 Version 16). Einstellungen: `Settings` (DEFAULTS, Whitelist `KEYS` in `SettingsController`).
+- Schema: `Schema::migrate`, lazy, aktuell VERSION 17 (ab 3.7.0). Einstellungen: `Settings` (DEFAULTS, Whitelist `KEYS` in `SettingsController`).
 - PDF: FPDF, `PdfService::build`, Layout über `DocTemplate` (JSON-Config je Vorlage, `sanitize`, `PdfService::$forceConfig` für die Vorschau).
 - Wichtige Dienste: `FollowUpService`, `CustomerDuplicates`, `VersionGuard`, `ClipStore`, `UrlImporter`, `AiService`, `TodoService`, `Notifier`.
 - Frontend: Tailwind 4 (Browser-Build), Designsystem in `app/views/partials/head.php` und `assets/css/app.css`; Dunkelmodus über `html.dark` mit Variablen (`bg-surface` statt `bg-white`). Boxicons: `.bx` ist `inline-block` ausserhalb der Layer, Icons daher per Klasse umschalten (`.ico-light`/`.ico-dark`), nicht mit `hidden`.
@@ -36,6 +36,7 @@ Kontext für neue Sessions. Stand: Version 3.6.1 (2026-12-24).
 - 3.0.0: neue Oberfläche (Kopfleiste, Brotkrumen, Dunkelmodus, Dichte, Tab-Leiste am Handy).
 - 3.1.0: Nachfassen, Statuswechsel in Listen, Rückgängig (`data-undo`, 6 s), Inline-Bearbeitung (Kundenkontakt), Duplikate mit Zusammenführen, Speicherstatus und Konfliktwarnung (Kunden, Dokumentvorlagen), Lesezeichen und «Aus Zwischenablage», Navigation anpassen (Favoriten/Ausblenden, pro Browser in localStorage), erweiterte PDF-Vorlagen (Bezeichnung, Spalten/Bilder/Beschreibungen, Kundennummer, UID, Grussformel).
 - 3.3.0: Datenverschlüsselung (`Crypto`, `FieldCrypt` in `DB::insert/update/all/one`, `FileStore::put/read/plainTemp`, `DataEncryption`, Modi in Einstellungen → Sicherheit, `security_mode` minimal|standard|maximum (3.5.0: «off» heisst «minimal»; Geheimnisse sind in jedem Modus geschützt, `Settings::ENCRYPTED*`), Schema 16 weitet VARCHAR zu TEXT); neue geschützte Spalten in `FieldCrypt::COLUMNS_STANDARD`/`COLUMNS_EXTENDED` eintragen (nie gesuchte/sortierte Felder, Spalte muss TEXT sein) und nie per SQL-`CONCAT`/`LIKE` bearbeiten.
+- 3.7.0: Modus «Maximum» verschlüsselt alle Personen-/Inhaltsfelder (`FieldCrypt::COLUMNS_EXTENDED`), Suche und Sortierung aus (`search_off()`, `search_clause` gibt dann `1=1`, Suchfelder via `search_disabled_attrs()` ausgegraut, Palette `data-search-off`); Lookups nach verschlüsselten Spalten nur über `FieldCrypt::findRow()`, nie per SQL `=`/`LIKE`/`ORDER BY` (neue Spalten ebenso). Indizes auf diese Spalten entfallen (Schema 17).
 - 3.6.0: UX-Schicht `assets/js/ux.js` (+ Toast-API in `app.js`, Fehlerseiten); Formulare mit `data-warn-unsaved`, Zeiten mit `<time data-rel>` und ISO-8601-Zeitzone; Details `docs/UX.md`. 3.6.1: Partial `empty-state.php` für leere Listen.
 - Nicht im Browser geprüft: Versand der Nachfass-Mail, Konfliktbanner bei gleichzeitiger Änderung, Speicherstatus-Chip.
 

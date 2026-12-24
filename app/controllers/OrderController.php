@@ -7,7 +7,7 @@ final class OrderController
     {
         Auth::requireUser();
         $status = input_str('status', 20);
-        $q = input_str('q', 100);
+        $q = search_off() ? '' : input_str('q', 100);
         $where = ['1=1'];
         $params = [];
         $owner = (string) Responsibility::filter(input_str('owner', 12), 'o.responsible_id', $where, $params, true);

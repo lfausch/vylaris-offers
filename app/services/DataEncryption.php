@@ -50,7 +50,7 @@ final class DataEncryption
     public static function status(): array
     {
         $mode = FieldCrypt::mode();
-        $groups = ['Notizen' => FieldCrypt::COLUMNS_STANDARD, 'Personendaten (Maximum)' => FieldCrypt::COLUMNS_EXTENDED];
+        $groups = ['Notizen' => FieldCrypt::COLUMNS_STANDARD, 'Personen- und Inhaltsfelder (Maximum)' => FieldCrypt::COLUMNS_EXTENDED];
         $areas = [];
         foreach ($groups as $label => $cols) {
             $t = $d = 0;

@@ -16,7 +16,7 @@ final class Notifier
             self::$lastError = 'Keine gültige Empfängeradresse.';
             return false;
         }
-        if (DB::val('SELECT 1 FROM customers WHERE email = ? AND (restricted_at IS NOT NULL OR anonymized_at IS NOT NULL)', [mb_strtolower($to)])) {
+        if (FieldCrypt::findRow('customers', 'email', $to, '(restricted_at IS NOT NULL OR anonymized_at IS NOT NULL)')) {
             self::$lastError = 'Die Verarbeitung dieses Kunden ist eingeschränkt (Datenschutz) – es werden keine E-Mails versendet.';
             return false;
         }

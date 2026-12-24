@@ -12,7 +12,7 @@ final class CustomerController
     public function index(): void
     {
         Auth::requireUser();
-        $q = input_str('q', 100);
+        $q = search_off() ? '' : input_str('q', 100);
         $params = [];
         $where = '1=1';
         if ($q !== '') {
@@ -23,7 +23,7 @@ final class CustomerController
                 (SELECT COUNT(*) FROM offers o WHERE o.customer_id = c.id) AS offer_count,
                 (SELECT COUNT(*) FROM orders r WHERE r.customer_id = c.id) AS order_count,
                 (SELECT COALESCE(SUM(total),0) FROM orders r WHERE r.customer_id = c.id AND r.status <> 'cancelled') AS revenue
-             FROM customers c WHERE $where ORDER BY COALESCE(NULLIF(c.company,''), c.last_name), c.first_name LIMIT 500",
+             FROM customers c WHERE $where ORDER BY " . (search_off() ? 'c.id' : "COALESCE(NULLIF(c.company,''), c.last_name), c.first_name") . " LIMIT 500",
             $params
         );
         view('admin/customers/index', compact('customers', 'q'));
@@ -225,7 +225,7 @@ final class CustomerController
         }
         if (!valid_email($data['email'])) {
             $errors['email'] = 'Bitte geben Sie eine gültige E-Mail-Adresse ein.';
-        } elseif (DB::val('SELECT id FROM customers WHERE email = ? AND id <> ?', [$data['email'], $ignoreId ?? 0])) {
+        } elseif (FieldCrypt::findRow('customers', 'email', $data['email'], '1=1', [], $ignoreId ?? 0)) {
             $errors['email'] = 'Diese E-Mail-Adresse ist bereits einem anderen Kunden zugeordnet.';
         }
         foreach (['street' => 'Strasse', 'zip' => 'PLZ', 'city' => 'Ort'] as $f => $label) {

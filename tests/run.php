@@ -362,15 +362,35 @@ $eq('Crypto: Klartext mit v1:-Präfix geht nicht verloren', Crypto::decryptOrKee
 $eq('Crypto: zwei Verschlüsselungen verschieden (IV)', Crypto::encrypt('a') !== Crypto::encrypt('a'), true);
 $eq('Crypto: Fingerabdruck 8 Zeichen', strlen(Crypto::fingerprint()), 8);
 $row = FieldCrypt::decryptRow(['id' => 1, 'notes' => $e1, 'internal_note' => 'klar', 'email' => $e1]);
-$eq('FieldCrypt: nur geschützte Spalten werden entschlüsselt', [$row['notes'], $row['internal_note'], $row['email']], ['CH9300762011623852957', 'klar', $e1]);
+$eq('FieldCrypt: nur geschützte Spalten werden entschlüsselt', [$row['notes'], $row['internal_note'], $row['email']], ['CH9300762011623852957', 'klar', 'CH9300762011623852957']);
 $eq('FieldCrypt: Standard-Spalten', FieldCrypt::columnsFor('standard'), FieldCrypt::COLUMNS_STANDARD);
 $eq('FieldCrypt: Minimal verschlüsselt keine Feldspalten', FieldCrypt::columnsFor('minimal'), []);
 $eq('Settings: Monitoring-Token immer verschlüsselt', Settings::ENCRYPTED_ALWAYS_TOLERANT, ['health_token']);
 $eq('Einstellungen: Hinweis auf immer geschützte Daten', str_contains((string) file_get_contents(APP_DIR . '/views/admin/settings/security.php'), 'In jedem Modus geschützt'), true);
 $eq('FieldCrypt: Maximum enthält Standard und mehr', isset(FieldCrypt::columnsFor('maximum')['portal_messages']) && in_array('notes', FieldCrypt::columnsFor('maximum')['customers'], true) && in_array('phone', FieldCrypt::columnsFor('maximum')['customers'], true), true);
-$eq('FieldCrypt: gesuchte Felder nie verschlüsselt', array_intersect(['email', 'last_name', 'company', 'number', 'title', 'tracking_number'], FieldCrypt::columnNames()), []);
+$eq('FieldCrypt: Nummern, Beträge und Status bleiben lesbar', array_intersect(['number', 'tracking_number', 'status', 'total', 'amount_due', 'customer_no', 'issue_date'], FieldCrypt::columnNames()), []);
+$ext = FieldCrypt::columnsFor('maximum');
+$eq('FieldCrypt: Maximum verschlüsselt Namen, E-Mail, Titel und Positionen', isset($ext['offer_items']) && in_array('email', $ext['customers'], true) && in_array('last_name', $ext['customers'], true) && in_array('title', $ext['offers'], true) && in_array('description', $ext['invoice_items'], true), true);
 $eq('FieldCrypt: Modi', FieldCrypt::MODES, ['minimal', 'standard', 'maximum']);
-$eq('Schema: Version 16', Schema::VERSION, 16);
+$eq('Schema: Version 17', Schema::VERSION, 17);
+// 3.7.0 – Maximum: Suche und Sortierung aus
+$setCache = static function (array $over): void { $r = new ReflectionProperty('Settings', 'cache'); $r->setAccessible(true); $r->setValue(null, array_merge(Settings::DEFAULTS, $over)); };
+$setCache(['security_mode' => 'maximum']);
+$eq('Maximum: Suche aus', search_off(), true);
+$pp = [];
+$eq('Maximum: search_clause filtert nichts', [search_clause(['c.company'], 'x', $pp), $pp], ['1=1', []]);
+$eq('Maximum: Suchfeld deaktiviert', str_contains(search_disabled_attrs(), 'disabled'), true);
+$setCache(['security_mode' => 'standard']);
+$eq('Standard: Suche an', [search_off(), search_disabled_attrs()], [false, '']);
+$pp = [];
+$eq('Standard: search_clause sucht', str_contains(search_clause(['c.company'], 'x', $pp), 'LIKE'), true);
+$setCache(['security_mode' => 'standard']);
+$eq('Kundensuche per E-Mail über FieldCrypt::findRow', str_contains(file_get_contents(APP_DIR . '/controllers/PortalController.php'), "FieldCrypt::findRow('customers', 'email'") && str_contains(file_get_contents(APP_DIR . '/controllers/CustomerController.php'), "FieldCrypt::findRow('customers', 'email'"), true);
+$eq('Schema: Index auf verschlüsselte Kunden-E-Mail entfällt', str_contains(file_get_contents(APP_DIR . '/lib/Schema.php'), "'uq_customers_email'") && str_contains(file_get_contents(APP_DIR . '/lib/Schema.php'), 'DROP INDEX'), true);
+$eq('Palette: Suche im Maximum aus', str_contains(file_get_contents(dirname(__DIR__) . '/assets/js/palette.js'), 'searchOff') && str_contains(file_get_contents(APP_DIR . '/views/layouts/admin.php'), 'data-search-off'), true);
+foreach (['offers', 'orders', 'invoices', 'customers'] as $v) {
+    $eq("Liste $v: Suchfeld wird im Maximum deaktiviert", str_contains(file_get_contents(APP_DIR . "/views/admin/$v/index.php"), 'search_disabled_attrs()'), true);
+}
 $eq('Schema: Erweiterte Spalten werden zu TEXT', str_contains((string) file_get_contents(APP_DIR . '/lib/Schema.php'), "MODIFY `\$wCol` TEXT NULL"), true);
 $eq('Cron: Umwandlung nur nach ausdrücklichem Start', str_contains((string) file_get_contents(APP_DIR . '/services/DataEncryption.php'), "'encryption_started'"), true);
 $eq('Einstellungen: Reiter Sicherheit', str_contains((string) file_get_contents(APP_DIR . '/views/admin/settings/index.php'), "'security' => ['Sicherheit'"), true);

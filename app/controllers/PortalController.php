@@ -31,7 +31,7 @@ final class PortalController
         if (!RateLimit::tooMany($bucket, 3, 900) && !RateLimit::tooMany($ipBucket, 10, 900)) {
             RateLimit::hit($bucket);
             RateLimit::hit($ipBucket);
-            $c = DB::one('SELECT * FROM customers WHERE email = ? AND portal_enabled = 1', [$email]);
+            $c = FieldCrypt::findRow('customers', 'email', $email, 'portal_enabled = 1');
             if ($c) {
                 Notifier::portalLink($c, Tokens::create('customer', (int) $c['id'], 30));
             }

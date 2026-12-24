@@ -10,7 +10,7 @@ $pct = static fn(int $d, int $t): int => $t > 0 ? (int) floor($d * 100 / $t) : 1
 $modes = [
     'minimal' => ['Minimal', 'bx-lock-open-alt', 'Nur die hochsensiblen Geheimnisse sind geschützt (siehe unten, in jedem Modus). Notizen, IBAN, Anhänge und Personendaten liegen im Klartext; bereits verschlüsselte Daten werden beim Umstellen entschlüsselt.', 'Schnellster Betrieb, wenn der Hoster Datenbank und Dateien bereits schützt.'],
     'standard' => ['Standard', 'bx-lock-alt', 'Verschlüsselt Notizen (Kunden, Aufträge, Kundenbemerkungen), die IBAN sowie alle Anhänge und Unterschriften mit AES-256-GCM. Suche, Filter und Listen funktionieren unverändert.', 'Empfohlen: guter Schutz bei vollem Funktionsumfang.'],
-    'maximum' => ['Maximum', 'bx-shield-quarter', 'Zusätzlich verschlüsselt: Telefon, Mobil, Website, UID und Adresszusatz der Kunden, Kundendaten und Lieferadressen in Offerten und Rechnungen, Unterzeichner, Lieferdaten und Zugangsinfos der Aufträge, Zahlungsnotizen und alle Portal-Nachrichten.', 'Höchster Schutz. Nur die für Anmeldung, Suche und Sortierung nötigen Felder (E-Mail, Name, Nummern, Titel, Beträge) bleiben lesbar.'],
+    'maximum' => ['Maximum', 'bx-shield-quarter', 'Verschlüsselt alle Personen- und Inhaltsfelder: Namen, Firma, Adresse und E-Mail der Kunden, Titel, Texte und Positionen von Offerten, Aufträgen und Rechnungen, Lieferdaten, Zahlungsnotizen, Verlauf und Portal-Nachrichten, dazu Notizen, IBAN, Anhänge und Unterschriften.', 'Suche und Sortierung sind in diesem Modus abgeschaltet (ausgegraut). Nummern, Beträge, Daten und Status bleiben lesbar, damit Berechnungen, Mahnwesen und Berichte funktionieren.'],
 ];
 ?>
 <section class="reveal card max-w-4xl p-5 sm:p-6">

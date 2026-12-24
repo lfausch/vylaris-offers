@@ -230,7 +230,7 @@ $tab = static fn (string $href, string $label, string $icon, bool $on, int $n = 
 <?php if (empty($noChangelog)) include APP_DIR . '/views/partials/changelog-modal.php'; ?>
 <script src="<?= e(asset('js/app.js')) ?>" defer></script>
 <script src="<?= e(asset('js/ux.js')) ?>" defer></script>
-<?php if ($me): ?><script src="<?= e(asset('js/palette.js')) ?>" data-search-url="<?= e(url('admin/search')) ?>" data-base="<?= e(url('')) ?>" data-admin="<?= $isAdmin ? '1' : '0' ?>" defer></script><?php endif; ?>
+<?php if ($me): ?><script src="<?= e(asset('js/palette.js')) ?>" data-search-url="<?= e(url('admin/search')) ?>" data-base="<?= e(url('')) ?>" data-admin="<?= $isAdmin ? '1' : '0' ?>" data-search-off="<?= search_off() ? '1' : '0' ?>" defer></script><?php endif; ?>
 <?php if (Pwa::enabled()): ?><script src="<?= e(asset('js/pwa.js')) ?>" defer></script><?php endif; ?>
 <?php if (!empty($scripts)) foreach ((array) $scripts as $s): ?><script src="<?= e(asset($s)) ?>" defer></script><?php endforeach; ?>
 <script src="<?= e(asset('js/wizard.js')) ?>" defer></script>

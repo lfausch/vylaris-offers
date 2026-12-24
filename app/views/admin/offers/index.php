@@ -15,7 +15,7 @@ $filters = ['' => 'Alle'] + array_map(static fn($s) => $s[0], Status::OFFER);
     <?php if ($status): ?><input type="hidden" name="status" value="<?= e($status) ?>"><?php endif; ?>
     <?php $withNone = false; include APP_DIR . '/views/partials/owner-filter.php'; ?>
     <div class="relative lg:w-72"><i class="bx bx-search pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-lg text-slate-400"></i>
-    <input class="input pl-10" type="search" name="q" value="<?= e($q) ?>" placeholder="Nummer, Titel oder Kunde …"></div>
+    <input class="input pl-10" type="search" name="q" value="<?= e($q) ?>" placeholder="<?= search_off() ? 'Suche im Modus «Maximum» deaktiviert' : 'Nummer, Titel oder Kunde …' ?>"<?= search_disabled_attrs() ?>></div>
   </form>
 </div>
 
